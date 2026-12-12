@@ -2,7 +2,7 @@
 title: Parameters and handler members for layers
 authors: [somnicattus]
 status: implemented
-issue: emela-lang/emela#904
+issue: emela-lang/rfc#4
 touches: [effect.decl, effect.use, effect.with, effect.layer, grammar.decl, type.rules, dyn.with, lsp.hover, diag.list]
 requires: []
 related: [unbound-member-item, handler-init-arguments, handler-member]

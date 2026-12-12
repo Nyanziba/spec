@@ -2,7 +2,7 @@
 title: The value of a handler is made only with Self
 authors: [somnicattus]
 status: accepted
-issue: emela-lang/emela#904
+issue: emela-lang/rfc#4
 touches: [effect.handler, lsp.code-action, diag.list]
 requires: []
 related: [handler-self-constructor, handler-init-arguments, handler-member, generic-handler]
