@@ -6,7 +6,7 @@ issue:
 touches: [data.basic, lex.literal, fn.operator, trait.builtin, ext.boundary, lib.prelude, lib.api-rules, api.int, api.int64, api.uint8, api.uint, api.uint64, api.std.dynamic, api.std.dynamic.number, api.std.shape, target.number, target.js.value, target.native, diag.list]
 requires: []
 related: []
-pr: 1021
+pr: emela-lang/emela#1021
 decided: 2026-12-04
 ---
 

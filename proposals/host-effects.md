@@ -2,7 +2,7 @@
 title: Host effects, what the host provides to a launch
 authors: [Alliana]
 status: implemented
-pr: 617
+pr: emela-lang/emela#617
 issue:
 decided: 2026-11-18
 touches: [effect.decl, effect.async, effect.host (new), effect.with, ext.call, ext.export, ext.entry, test.constraints, lib.layers, lib.http-service, api.std.platform, api.std.process, api.std.env, api.std.file-system, diag.list]

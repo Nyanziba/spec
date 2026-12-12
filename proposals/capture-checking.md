@@ -2,7 +2,7 @@
 title: Capture checking
 authors: [Alliana]
 status: implemented
-pr: 621
+pr: emela-lang/emela#621
 issue:
 decided: 2026-11-18
 touches: [intro.experimental, effect.escape, effect.use, fiber.escape, type.fn, type.rules, lsp.hover, diag.list, open.next]

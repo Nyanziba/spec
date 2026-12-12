@@ -2,11 +2,11 @@
 title: Handler members can be opened by items without a name and on the right of `by`
 authors: [somnicattus]
 status: implemented
-issue: 874
+issue: emela-lang/emela#874
 touches: [grammar.expr, module.resolution, effect.decl, effect.use, effect.with, effect.label, type.rules, dyn.with, lsp.hover, diag.list]
 requires: []
 related: [handler-member, handler-member-gaps, handler-init-arguments, named-item-not-by-name]
-pr: 895
+pr: emela-lang/emela#895
 decided: 2026-11-29
 ---
 

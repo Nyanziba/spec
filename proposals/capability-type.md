@@ -2,8 +2,8 @@
 title: The type of a capability, use E
 authors: [Alliana]
 status: implemented
-pr: 622
-issue: 616
+pr: emela-lang/emela#622
+issue: emela-lang/emela#616
 decided: 2026-11-18
 touches: [effect.use, effect.escape, effect.handler, fiber.escape, type.rules, grammar.type, diag.list]
 requires: [capture-checking]

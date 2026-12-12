@@ -2,7 +2,7 @@
 title: Self(...) in the init of a handler
 authors: [Alliana]
 status: implemented
-pr: 623
+pr: emela-lang/emela#623
 issue:
 decided: 2026-11-18
 touches: [effect.handler, grammar.expr, diag.list]

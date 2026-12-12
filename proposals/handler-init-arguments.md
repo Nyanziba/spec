@@ -2,8 +2,8 @@
 title: Arguments for handler init
 authors: [Alliana]
 status: implemented
-pr: 389
-issue: 374
+pr: emela-lang/emela#389
+issue: emela-lang/emela#374
 decided: 2026-10-22
 touches: [effect.handler, effect.with, effect.layer, effect.label, grammar.decl, grammar.expr, type.rules, dyn.with]
 requires: []

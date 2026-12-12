@@ -6,7 +6,7 @@ issue:
 touches: [fn.decl, trait.decl, ext.decl, diag.list, lsp.code-action]
 requires: []
 related: []
-pr: 806
+pr: emela-lang/emela#806
 decided: 2026-11-23
 ---
 

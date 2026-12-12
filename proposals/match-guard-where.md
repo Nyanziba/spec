@@ -6,7 +6,7 @@ issue:
 touches: [kw, kw.reserved, kw.future, grammar.expr, fn.match, lib.api-rules, fmt.io, fmt.block, lsp.code-action, diag.list]
 requires: []
 related: []
-pr: 953
+pr: emela-lang/emela#953
 decided: 2026-11-29
 ---
 

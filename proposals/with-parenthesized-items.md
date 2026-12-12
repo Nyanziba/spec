@@ -6,7 +6,7 @@ issue:
 touches: [grammar.expr, effect.with, fmt.wrap]
 requires: []
 related: [handler-init-arguments, unbound-member-item]
-pr: 1000
+pr: emela-lang/emela#1000
 decided: 2026-12-04
 ---
 

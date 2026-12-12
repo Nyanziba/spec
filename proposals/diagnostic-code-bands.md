@@ -6,7 +6,7 @@ issue:
 touches: [diag, diag.bands]
 requires: []
 related: []
-pr: 837
+pr: emela-lang/emela#837
 decided: 2026-11-24
 ---
 

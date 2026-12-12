@@ -2,7 +2,7 @@
 title: HTTP services
 authors: [Alliana]
 status: implemented
-pr: 428
+pr: emela-lang/emela#428
 issue:
 decided: 2026-10-25
 touches: [lib.layers, api.std.http, target.js.module, target.wasm.output, target.wasm.run, target.c.unsupported, cmd.build, diag.list]

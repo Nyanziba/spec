@@ -2,7 +2,7 @@
 title: Values taken out of the handles of a scope
 authors: [Alliana]
 status: implemented
-pr: 645
+pr: emela-lang/emela#645
 issue:
 decided: 2026-11-18
 touches: [effect.escape, fiber.escape, open.next]

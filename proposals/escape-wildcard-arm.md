@@ -2,7 +2,7 @@
 title: A wildcard arm for escape
 authors: [Alliana]
 status: implemented
-pr: 420
+pr: emela-lang/emela#420
 issue:
 decided: 2026-10-29
 touches: [error.escape, type.rules, module.resolution, diag.list]

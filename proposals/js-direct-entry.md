@@ -2,7 +2,7 @@
 title: Running main.mjs directly
 authors: [Satoru314]
 status: implemented
-pr: 677
+pr: emela-lang/emela#677
 issue:
 decided: 2026-11-23
 touches: [target.js.module, cmd.build]

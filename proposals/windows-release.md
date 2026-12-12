@@ -2,7 +2,7 @@
 title: Release the compiler for Windows
 authors: [Alliana]
 status: implemented
-pr: 576
+pr: emela-lang/emela#576
 issue:
 decided: 2026-11-14
 touches: [target, target.native, open.list, lib.layers, api.std.path, module.name, module.pome, pome.fetch, cmd.build, cmd.test.outcome]

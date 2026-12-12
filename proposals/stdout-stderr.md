@@ -2,8 +2,8 @@
 title: Stdout and Stderr in Std.Process, the output streams of the process
 authors: [Alliana]
 status: implemented
-pr: 566
-issue: 582
+pr: emela-lang/emela#566
+issue: emela-lang/emela#582
 decided: 2026-11-15
 touches: [api.std.process, api.std.console, api.std.platform, lib.layers, cmd.build, target.native.run, target.wasm.external, open.list]
 requires: [std-process]

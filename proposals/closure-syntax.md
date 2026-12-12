@@ -2,7 +2,7 @@
 title: Closure syntax for anonymous functions
 authors: [Alliana]
 status: implemented
-pr: 492
+pr: emela-lang/emela#492
 issue:
 decided: 2026-11-05
 touches: [fn.decl, fn.block, lex.continuation, grammar.expr, type.fn, type.inference, type.rules, fiber.combinators, fmt.wrap, fmt.closure (new), fmt.io, diag.list]

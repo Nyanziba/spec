@@ -2,7 +2,7 @@
 title: The minimum version of Bun is 1.4.3
 authors: [Alliana]
 status: implemented
-pr: 560
+pr: emela-lang/emela#560
 issue:
 decided: 2026-11-14
 touches: [target, target.js.host, cmd.build]

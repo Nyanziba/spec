@@ -2,8 +2,8 @@
 title: The C target becomes the native target
 authors: [Alliana]
 status: implemented
-pr: 564
-issue: 568
+pr: emela-lang/emela#564
+issue: emela-lang/emela#568
 decided: 2026-11-14
 touches: [target, target.c, target.c.output, target.c.cc, target.c.run, target.c.unsupported, target.c.event-loop, target.c.export, ext.decl, ext.host-type, ext.boundary, ext.c-host, ext.export, module.name, module.pome, lib.layers, api.std.file-system, cmd.build, cmd.doctor, cmd.test.out-dir, lsp.completion, open.list, diag.list]
 requires: []

@@ -2,7 +2,7 @@
 title: Show where a test failed
 authors: [Alliana]
 status: implemented
-pr: 413
+pr: emela-lang/emela#413
 issue:
 decided: 2026-10-24
 touches: [cmd.test.output, cmd.test.outcome, test.assert]

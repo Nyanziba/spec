@@ -2,8 +2,8 @@
 title: Choosing the exit code with the return value of main
 authors: [Alliana]
 status: implemented
-pr: 567
-issue: 586
+pr: emela-lang/emela#567
+issue: emela-lang/emela#586
 decided: 2026-11-15
 touches: [dyn.error, effect.with, diag.list, cmd.build, target.native.run, target.wasm.output, ext.export, lib.layers, api.std.process]
 requires: [std-process]

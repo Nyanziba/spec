@@ -2,7 +2,7 @@
 title: Handlers with type parameters
 authors: [Alliana]
 status: implemented
-pr: 817
+pr: emela-lang/emela#817
 issue:
 decided: 2026-11-23
 touches: [effect.decl, effect.with, effect.handler, effect.layer, effect.label, type.rules, grammar.decl, grammar.expr, diag.list, lsp.hover, lsp.completion, lsp.inlay-hint]

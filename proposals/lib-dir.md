@@ -6,7 +6,7 @@ issue:
 touches: [cmd.lib-dir, cmd.doctor, lib.layers, lsp.bundled-source]
 requires: []
 related: []
-pr: 991
+pr: emela-lang/emela#991
 decided: 2026-12-08
 ---
 

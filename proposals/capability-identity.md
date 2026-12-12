@@ -2,8 +2,8 @@
 title: "Capabilities are told apart in types and in R"
 authors: [Alliana]
 status: implemented
-pr: 732
-issue: 719
+pr: emela-lang/emela#732
+issue: emela-lang/emela#719
 decided: 2026-11-23
 touches: [intro.experimental, lsp.hover, ext.boundary, glossary.terms, effect.use, effect.with, effect.handler, effect.escape, fiber.scope, fiber.escape, fiber.deferred, fiber.semaphore, fiber.queue, api.std.fiber, type.rules, trait.builtin, open.next, diag.list]
 requires: [effect-alias]

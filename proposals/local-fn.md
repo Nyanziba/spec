@@ -2,7 +2,7 @@
 title: Local functions
 authors: [Alliana]
 status: implemented
-pr: 502
+pr: emela-lang/emela#502
 issue:
 decided: 2026-11-14
 touches: [fn.decl, fn.local (new), fn.args, fn.block, fn.loop, lex.comment, module.resolution, type.inference, type.rules, effect.use, effect.with, effect.escape, grammar.expr, diag.list]

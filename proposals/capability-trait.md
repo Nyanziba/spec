@@ -2,8 +2,8 @@
 title: A built-in trait for capability types, Capability
 authors: [somnicattus]
 status: implemented
-pr: 650
-issue: 616
+pr: emela-lang/emela#650
+issue: emela-lang/emela#616
 decided: 2026-11-18
 touches: [trait.builtin, effect.use, diag.list]
 requires: [capability-type]

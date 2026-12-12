@@ -2,7 +2,7 @@
 title: each for List, Array, Map and Set
 authors: [Alliana]
 status: implemented
-pr: 514
+pr: emela-lang/emela#514
 issue:
 decided: 2026-11-14
 touches: [lib.api-rules, api.list, api.std.array, api.std.map, api.std.set]

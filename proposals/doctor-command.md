@@ -2,7 +2,7 @@
 title: emela doctor
 authors: [Alliana]
 status: implemented
-pr: 535
+pr: emela-lang/emela#535
 issue:
 decided: 2026-11-10
 touches: [cmd, cmd.doctor (new), target.c-embedded.board]

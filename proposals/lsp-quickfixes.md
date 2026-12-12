@@ -6,7 +6,7 @@ issue:
 touches: [lsp.code-action]
 requires: []
 related: []
-pr: 983
+pr: emela-lang/emela#983
 decided: 2026-11-29
 ---
 

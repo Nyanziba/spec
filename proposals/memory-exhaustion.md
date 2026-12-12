@@ -2,7 +2,7 @@
 title: Behavior when memory is exhausted
 authors: [isoshigi]
 status: implemented
-pr: 461
+pr: emela-lang/emela#461
 issue:
 decided: 2026-10-29
 touches: [dyn.memory, target.unspecified, error.defect, fiber.cause, target.wasm.run]

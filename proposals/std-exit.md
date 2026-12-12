@@ -2,7 +2,7 @@
 title: Move attempt and Exit to Std.Exit
 authors: [Alliana]
 status: implemented
-pr: 501
+pr: emela-lang/emela#501
 issue:
 decided: 2026-11-07
 touches: [fiber, fiber.cause, error.defect, lib.layers, api.std.fiber, api.std.exit (new), api.std.cause, target.c.unsupported, dyn.memory, target.unspecified]

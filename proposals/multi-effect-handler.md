@@ -2,7 +2,7 @@
 title: Handlers that implement several effects
 authors: [Alliana]
 status: implemented
-pr: 625
+pr: emela-lang/emela#625
 issue:
 decided: 2026-11-18
 touches: [effect.handler, effect.with, effect.layer, effect.label, effect.use, type.rules, grammar.decl, grammar.type, diag.list]

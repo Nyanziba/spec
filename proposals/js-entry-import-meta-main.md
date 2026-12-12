@@ -6,7 +6,7 @@ issue:
 touches: [target.js.module]
 requires: [js-direct-entry]
 related: []
-pr: 829
+pr: emela-lang/emela#829
 decided: 2026-11-23
 ---
 

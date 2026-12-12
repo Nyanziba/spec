@@ -2,7 +2,7 @@
 title: Semaphore and Queue
 authors: [Alliana]
 status: implemented
-pr: 515
+pr: emela-lang/emela#515
 issue:
 decided: 2026-11-15
 touches: [lib.layers, fiber.scope, fiber.escape, fiber.semaphore (new), fiber.queue (new), api.std.fiber, api.std.semaphore (new), api.std.queue (new), dyn.memory, diag.list, open.next]

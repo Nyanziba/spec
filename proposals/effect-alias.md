@@ -2,8 +2,8 @@
 title: "Effect aliases: `x <- Effect` resolves at the call"
 authors: [Alliana]
 status: implemented
-pr: 731
-issue: 719
+pr: emela-lang/emela#731
+issue: emela-lang/emela#719
 decided: 2026-11-23
 touches: [grammar.expr, effect.use, effect.with, effect.handler, effect.escape, fiber.scope, diag.list]
 requires: []

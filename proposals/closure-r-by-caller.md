@@ -2,8 +2,8 @@
 title: "The R of a closure is provided only by its caller"
 authors: [Alliana]
 status: implemented
-pr: 736
-issue: 719
+pr: emela-lang/emela#736
+issue: emela-lang/emela#719
 decided: 2026-11-23
 touches: [effect.use, effect.with, type.rules, fiber.scope, grammar.lex, ext.boundary, diag.list]
 requires: [effect-alias]

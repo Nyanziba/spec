@@ -2,7 +2,7 @@
 title: Bytes
 authors: [Alliana]
 status: implemented
-pr: 457
+pr: emela-lang/emela#457
 issue:
 decided: 2026-10-27
 touches: [lib.layers, api.std.bytes (new), ext.boundary, target.js.value, diag.list]

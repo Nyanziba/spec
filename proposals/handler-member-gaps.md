@@ -2,8 +2,8 @@
 title: Suspending handler members, bound layers, handler members of labels, and capability fields
 authors: [Alliana]
 status: implemented
-pr: 667
-issue: 656
+pr: emela-lang/emela#667
+issue: emela-lang/emela#656
 decided: 2026-11-19
 touches: [effect.decl, effect.use, effect.handler, effect.with, effect.label, type.effect-bound, grammar.decl, diag.list]
 requires: [handler-member]

@@ -6,7 +6,7 @@ issue:
 touches: [glossary.terms, kw, kw.reserved, kw.future, module.resolution, fn.decl, fn.args, fn.loop, effect.with, type.inference, type.rules, grammar.expr, diag.list]
 requires: []
 related: [local-fn]
-pr: 909
+pr: emela-lang/emela#909
 decided: 2026-11-29
 ---
 

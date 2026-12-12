@@ -2,8 +2,8 @@
 title: Std.Process, the arguments and the standard input of the process
 authors: [Alliana]
 status: implemented
-pr: 565
-issue: 572
+pr: emela-lang/emela#565
+issue: emela-lang/emela#572
 decided: 2026-11-14
 touches: [lib.layers, api.std.process (new), api.std.platform, cmd.build, target.native.run, target.wasm.output, target.wasm.external, cmd.test.output]
 requires: []

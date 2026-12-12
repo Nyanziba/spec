@@ -2,7 +2,7 @@
 title: The JavaScript launcher names
 authors: [isoshigi]
 status: implemented
-pr: 462
+pr: emela-lang/emela#462
 issue:
 decided: 2026-11-05
 touches: [target.js.module, ext.export, diag.list]

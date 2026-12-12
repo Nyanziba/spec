@@ -6,7 +6,7 @@ issue:
 touches: [api.std.instant]
 requires: []
 related: [instant-parse]
-pr: 868
+pr: emela-lang/emela#868
 decided: 2026-11-25
 ---
 

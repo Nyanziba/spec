@@ -6,7 +6,7 @@ issue:
 touches: [glossary.terms, intro.experimental, kw.non-keyword, grammar.expr, fn.operator, error.fail, error.escape, error.fails, error.not, type.rules, trait.builtin, lib.prelude, lib.api-rules, api.prelude, api.option, api.bool, api.result (new), fn.loop, dyn.order, diag.list, fmt.space]
 requires: []
 related: [escape-wildcard-arm, method-call]
-pr: 1034
+pr: emela-lang/emela#1034
 decided: 2026-12-12
 ---
 

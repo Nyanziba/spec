@@ -6,7 +6,7 @@ issue:
 touches: [grammar.decl, fn.decl, fn.block, type.fn, trait.impl, effect.handler, diag.list]
 requires: []
 related: []
-pr: 1030
+pr: emela-lang/emela#1030
 decided: 2026-12-08
 ---
 

@@ -6,7 +6,7 @@ issue:
 touches: [lib.layers, api.std.process, api.std.tcp (new), target.wasm.output, target.wasm.run, target.wasm.external]
 requires: []
 related: [js-host-variable]
-pr: 563
+pr: emela-lang/emela#563
 decided: 2026-11-24
 ---
 

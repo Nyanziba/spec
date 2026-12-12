@@ -6,7 +6,7 @@ issue:
 touches: [api.list, lib.layers]
 requires: []
 related: [array, bytes]
-pr: 959
+pr: emela-lang/emela#959
 decided: 2026-12-04
 ---
 

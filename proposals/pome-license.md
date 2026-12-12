@@ -2,8 +2,8 @@
 title: License of a Pome in Pome.toml
 authors: [Alliana]
 status: implemented
-pr: 524
-issue: 525
+pr: emela-lang/emela#524
+issue: emela-lang/emela#525
 decided: 2026-11-09
 touches: [module.pome, pome.manifest, cmd.pome]
 requires: []

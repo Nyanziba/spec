@@ -2,7 +2,7 @@
 title: Array
 authors: [Alliana]
 status: implemented
-pr: 508
+pr: emela-lang/emela#508
 issue:
 decided: 2026-11-07
 touches: [lib.layers, api.std.array (new), ext.boundary, target.js.value, target.impl-hint, diag.list]

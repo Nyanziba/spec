@@ -6,7 +6,7 @@ issue:
 touches: [data.enum, module.resolution, diag.list]
 requires: []
 related: []
-pr: 987
+pr: emela-lang/emela#987
 decided: 2026-12-04
 ---
 

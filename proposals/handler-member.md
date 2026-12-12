@@ -2,8 +2,8 @@
 title: Handler members
 authors: [Alliana]
 status: implemented
-pr: 624
-issue: 616
+pr: emela-lang/emela#624
+issue: emela-lang/emela#616
 decided: 2026-11-18
 touches: [effect.decl, effect.handler, effect.with, effect.use, type.rules, dyn.with, grammar.decl, grammar.expr, diag.list]
 requires: [capability-type, handler-self-constructor]

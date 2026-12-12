@@ -2,7 +2,7 @@
 title: Absent keys in derived Encode and Decode
 authors: [Alliana]
 status: implemented
-pr: 652
+pr: emela-lang/emela#652
 issue:
 decided: 2026-11-18
 touches: [trait.derive, api.std.dynamic, api.std.dynamic.presence (new)]

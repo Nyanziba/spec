@@ -6,7 +6,7 @@ issue:
 touches: [kw.contextual, trait.impl, effect.handler, type.rules, grammar.decl, fmt.decl, diag.list]
 requires: []
 related: []
-pr: 1029
+pr: emela-lang/emela#1029
 decided: 2026-12-12
 ---
 

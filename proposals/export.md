@@ -2,7 +2,7 @@
 title: Exported functions and entries
 authors: [Alliana]
 status: implemented
-pr: 427
+pr: emela-lang/emela#427
 issue:
 decided: 2026-10-24
 touches: [glossary.terms, kw.annotation, grammar.decl, ext, target.js.module, target.js.start, target.wasm.external, target.c, effect.with, module.pome, cmd.build, diag.list]

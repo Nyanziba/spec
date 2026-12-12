@@ -2,7 +2,7 @@
 title: Dynamic, Shape and JSON in std, with derived Encode, Decode and Shaped
 authors: [Alliana]
 status: implemented
-pr: 503
+pr: emela-lang/emela#503
 issue:
 decided: 2026-11-15
 touches: [kw.annotation, grammar.decl, lib.layers, trait.derive, api.std.bytes, api.std.dynamic (new), api.std.dynamic.number (new), api.std.shape (new), api.std.json (new), diag.list, open.list]

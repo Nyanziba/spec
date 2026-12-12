@@ -2,11 +2,11 @@
 title: A background does not close
 authors: [Alliana]
 status: implemented
-issue: 861
+issue: emela-lang/emela#861
 touches: [task.background, task.interrupt, api.std.task, lib.http-service]
 requires: []
 related: [task, http-service]
-pr: 871
+pr: emela-lang/emela#871
 decided: 2026-11-25
 ---
 

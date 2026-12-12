@@ -2,7 +2,7 @@
 title: Separate the output of emela test for people at a terminal and for coding agents
 authors: [Alliana]
 status: implemented
-pr: 412
+pr: emela-lang/emela#412
 issue:
 decided: 2026-10-24
 touches: [cmd.test.output, cmd.test.reporter (new), test.command]

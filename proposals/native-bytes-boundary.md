@@ -6,7 +6,7 @@ issue:
 touches: [ext.boundary, ext.c-host, target.native.export, diag.list]
 requires: []
 related: [bytes, tcp, native-target]
-pr: 877
+pr: emela-lang/emela#877
 decided: 2026-11-25
 ---
 

@@ -6,7 +6,7 @@ issue:
 touches: [module.import, module.resolution]
 requires: []
 related: [handler-member]
-pr: 892
+pr: emela-lang/emela#892
 decided: 2026-11-27
 ---
 

@@ -6,7 +6,7 @@ issue:
 touches: [cmd.profile (new), cmd.build, cmd.test.target, target.native.output, target.native.cc, target.native.run, diag.list]
 requires: []
 related: []
-pr: 945
+pr: emela-lang/emela#945
 decided: 2026-11-29
 ---
 

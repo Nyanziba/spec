@@ -6,7 +6,7 @@ issue:
 touches: [kw.future, diag.list]
 requires: []
 related: []
-pr: 950
+pr: emela-lang/emela#950
 decided: 2026-12-08
 ---
 

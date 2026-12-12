@@ -2,7 +2,7 @@
 title: JS hosts are Node and Bun, chosen with EMELA_JS_HOST
 authors: [Alliana]
 status: implemented
-pr: 504
+pr: emela-lang/emela#504
 issue:
 decided: 2026-11-14
 touches: [target, target.js.host, cmd.build, cmd.doctor, cmd.test.out-dir, diag.list]

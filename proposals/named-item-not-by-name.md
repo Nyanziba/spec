@@ -6,7 +6,7 @@ issue:
 touches: [effect.use, effect.with, effect.handler, effect.label, type.rules, task.group, dyn.with, diag.list]
 requires: []
 related: [handler-member, capability-identity, effect-alias, task]
-pr: 863
+pr: emela-lang/emela#863
 decided: 2026-11-25
 ---
 

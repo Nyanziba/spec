@@ -2,7 +2,7 @@
 title: Reading an Instant from text, and Encode, Decode and Shaped for Instant
 authors: [somnicattus]
 status: implemented
-pr: 730
+pr: emela-lang/emela#730
 issue:
 decided: 2026-11-23
 touches: [lib.layers, api.std.instant, api.std.dynamic, api.std.shape]

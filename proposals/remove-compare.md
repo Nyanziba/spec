@@ -2,7 +2,7 @@
 title: Remove the compare functions that Ord already gives
 authors: [Alliana]
 status: implemented
-pr: 468
+pr: emela-lang/emela#468
 issue:
 decided: 2026-10-28
 touches: [api.int, api.int64, api.std.duration, api.std.instant, target.number, open.list]

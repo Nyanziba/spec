@@ -6,7 +6,7 @@ issue:
 touches: [effect.external (new), effect.decl, effect.handler, ext, ext.decl, ext.call, ext.boundary, module.pome, diag.list]
 requires: []
 related: [host-effects, capture-checking, capability-identity, closure-r-by-caller]
-pr: 820
+pr: emela-lang/emela#820
 decided: 2026-11-25
 ---
 

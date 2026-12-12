@@ -6,7 +6,7 @@ issue:
 touches: [lsp.navigation, lsp.bundled-source]
 requires: []
 related: []
-pr: 893
+pr: emela-lang/emela#893
 decided: 2026-11-29
 ---
 

@@ -2,7 +2,7 @@
 title: Experimental features
 authors: [Alliana]
 status: implemented
-pr: 620
+pr: emela-lang/emela#620
 issue:
 decided: 2026-11-18
 touches: [intro.experimental (new), intro.reading, module.pome, pome.manifest, cmd.build, cmd.test, lsp.project, diag.list]

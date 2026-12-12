@@ -6,7 +6,7 @@ issue:
 touches: [fn.match, fn.operator, test.assert, type.rules]
 requires: []
 related: []
-pr: 956
+pr: emela-lang/emela#956
 decided: 2026-11-29
 ---
 

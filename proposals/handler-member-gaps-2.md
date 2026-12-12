@@ -2,8 +2,8 @@
 title: Effects on the left of `.`, E0417 for handler members, and capability fields in suspension
 authors: [Alliana]
 status: implemented
-pr: 670
-issue: 656
+pr: emela-lang/emela#670
+issue: emela-lang/emela#656
 decided: 2026-11-19
 touches: [module.resolution, effect.use, effect.handler, diag.list]
 requires: [handler-member, handler-member-gaps]

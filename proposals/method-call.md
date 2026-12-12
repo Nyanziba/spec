@@ -2,7 +2,7 @@
 title: Method calls
 authors: [Alliana]
 status: implemented
-pr: 454
+pr: emela-lang/emela#454
 issue:
 decided: 2026-10-27
 touches: [lex.name, data.type, type.rules, trait.call, module.resolution, api.list, api.string, api.std.http.request, api.std.http.response, api.std.http, lsp.completion, lsp.navigation, diag.list]

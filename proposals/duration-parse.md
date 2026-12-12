@@ -6,7 +6,7 @@ issue:
 touches: [api.prelude, lib.layers, api.std.duration, api.std.dynamic, api.std.shape, open.list]
 requires: []
 related: [instant-parse]
-pr: 737
+pr: emela-lang/emela#737
 decided: 2026-11-24
 ---
 
