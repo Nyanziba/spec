@@ -23,9 +23,9 @@ When several tasks wait, there is no way to choose one of them and let only that
 - Queue and Semaphore serve waiting tasks one at a time in the order they started to wait (`[task.queue]`, `[task.semaphore]`). Deferred resumes every waiting task (`[task.deferred]`).
 - A task that asks cannot make a container for its own answer (a Deferred or a Queue) and hand it to the task that answers. A capability cannot leave the with that made it (`[effect.escape]`): it is E4405 where the capability enters the type of the Queue that carries the requests, or of the State that the answering task keeps. The same holds for a container made on the answering side and handed to the asking task. A container made in a with that both sides can see works only when the number of containers is known in advance.
 
-So with the tools of chapter 11, the only way is to wake every waiting task and let each check whether it is its turn and wait again if not. Written with interruptions in mind, this is hard to get right: an answer meant for a task that was interrupted can reach the next one.
+So with the tools of `[task]`, the only way is to wake every waiting task and let each check whether it is its turn and wait again if not. Written with interruptions in mind, this is hard to get right: an answer meant for a task that was interrupted can reach the next one.
 
-Outside chapter 11, a handler can today keep the `resume` of each caller of a suspend fn operation and call the one it chooses. It relies on a handler holding a continuation for as long as it likes, which emela-lang/emela#1078 proposes to remove. This proposal does not depend on emela-lang/emela#1078: it gives the situations below a primitive of their own, with or without `resume`.
+Outside `[task]`, a handler can today keep the `resume` of each caller of a suspend fn operation and call the one it chooses. It relies on a handler holding a continuation for as long as it likes, which emela-lang/emela#1078 proposes to remove. This proposal does not depend on emela-lang/emela#1078: it gives the situations below a primitive of their own, with or without `resume`.
 
 ### Where it is needed
 
