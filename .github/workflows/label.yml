@@ -1,0 +1,61 @@
+name: Label
+
+# Adds the label `proposal` to a pull request that adds a proposal (`proposals/<slug>.md`), so that
+# the author of a pull request from a fork, who cannot set labels, gets the same handling: `/reject`,
+# `/veto` and the record of the adoption.
+#
+# It also posts the new proposal to Discord once: when the pull request is opened with a proposal,
+# or when a later commit adds one to a pull request without the label. This job posts it because a
+# label added with GITHUB_TOKEN starts no other workflow.
+
+on:
+  # `pull_request_target` so that a pull request from a fork can be labeled. The job checks out only
+  # the default branch and reads only the list of the pull request's files.
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Label a pull request that adds a proposal
+        id: label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+          LABELED: ${{ contains(github.event.pull_request.labels.*.name, 'proposal') }}
+        run: |
+          added="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | select(.status == "added") | .filename' \
+            | grep -E '^proposals/[^/]+\.md$' || true)"
+          if [ -z "$added" ]; then
+            echo "no new proposal"
+            exit 0
+          fi
+          if [ "$ACTION" = opened ] || [ "$LABELED" != true ]; then
+            echo "new=true" >> "$GITHUB_OUTPUT"
+            echo "slugs=$(echo "$added" | xargs -n1 basename | sed 's/\.md$//' | paste -sd, - | sed 's/,/, /g')" >> "$GITHUB_OUTPUT"
+          fi
+          gh label create proposal --repo "$REPO" --color 5319E7 --description "Adds a proposal" 2>/dev/null || true
+          gh pr edit "$PR" --repo "$REPO" --add-label proposal
+
+      - name: Post the new proposal
+        if: steps.label.outputs.new == 'true'
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_PROPOSAL_WEBHOOK }}
+          TITLE: ${{ github.event.pull_request.title }}
+          URL: ${{ github.event.pull_request.html_url }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          SLUGS: ${{ steps.label.outputs.slugs }}
+        run: |
+          .github/scripts/discord.sh "New proposal: ${TITLE#proposal: }" "$URL" "by $AUTHOR" 5446119 "$SLUGS" "#$PR"

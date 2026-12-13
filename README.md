@@ -1,19 +1,22 @@
-# Emela RFCs
+# The Emela specification
 
-Proposals to change the specification of Emela (the language, the standard library, the targets and the tools). A proposal is reviewed in a pull request to this repository that adds its file together with its changes to `spec/`. Two members of the Core team adopt it by approving the pull request. Anyone can write one, from a branch or from a fork, and every step is the same for a person and for an LLM.
+The specification of Emela (the language, the standard library, the targets and the tools) and the proposals that change it. `spec/` here is the specification itself; every change to it is made in a pull request to this repository. A change that alters meaning comes with a proposal, and two members of the Core team adopt it by approving the pull request. Anyone can write one, from a branch or from a fork, and every step is the same for a person and for an LLM.
 
-The specification itself lives in [emela-lang/emela](https://github.com/emela-lang/emela) (`spec/`). `spec/` in this repository is a copy of it, kept so that a proposal shows its change to the specification as a diff.
+[emela-lang/emela](https://github.com/emela-lang/emela) (the compiler and the tools) has a copy of `spec/` that emela-bot updates from here (see "The copy in emela-lang/emela").
 
 ## Layout
 
 | Path | Contents |
 |---|---|
+| `spec/` | The specification. Its layout and rules are in `spec/README.md` |
 | `proposals/<slug>.md` | Proposals under review, adopted or implemented |
 | `proposals/rejected/<slug>.md` | Rejected proposals, kept as they stood |
 | `proposals/vetoed/<slug>.md` | Proposals adopted by the Core team and then vetoed |
 | `proposals/drafts/` | Local drafts. Not committed (`.gitignore`) |
-| `spec/` | The copy of `spec/` of emela-lang/emela |
+| `tools/spec` | The tool that looks up the specification and checks proposals (`spec`, below) |
 | `TEMPLATE.md` | The template of a proposal |
+
+The tool is an Emela program: `emela run tools/spec -- <command>`, for example `show effect.handler`, `refs effect.handler`, `proposals effect.handler`, `check` and `ready <slug>`. Without arguments it lists its commands.
 
 ## When to write a proposal
 
@@ -25,7 +28,7 @@ Write one for a change that alters meaning (`spec/README.md`, "Changing the spec
 - changing observable behavior of targets and tools
 - deciding a question in `spec/open-questions.md`
 
-A typo, a wording fix, or an inconsistency whose answer is fixed by the rest of the specification is fixed directly in emela-lang/emela, not here.
+A typo, a wording fix, or an inconsistency whose answer is fixed by the rest of the specification needs no proposal. It is a pull request here that changes only `spec/`, reviewed and merged the same way, and it is not recorded in `spec/history.md`.
 
 A problem that is not yet shaped as a proposal (a gap, a request, an idea to discuss) can be filed as an issue in this repository first. When it becomes a proposal, its pull request refers to the issue.
 
@@ -38,7 +41,7 @@ Discussion may be in Japanese: the local draft, the pull request description, re
 ```text
 local draft ──> draft pull request: proposals/<slug>.md + spec/
                    └── ready for review ──> 2 approvals from Core ──> merged (accepted)
-                                                                        ├── transcription to emela-lang/emela
+                                                                        ├── spec/ copied to emela-lang/emela
                                                                         └── implementation issue in emela-lang/emela
 ```
 
@@ -53,10 +56,10 @@ local draft ──> draft pull request: proposals/<slug>.md + spec/
 - Move the draft to `proposals/<slug>.md` with `status: draft`, apply its changes to `spec/`, and open a draft pull request against `main`.
   - Title: `proposal: <title>`
   - Commit type: `docs(proposal): ...`
-- A pull request that adds a proposal MUST change `spec/`, and a pull request that changes `spec/` MUST add a proposal (CI fails otherwise). The proposal holds the reasons; the diff of `spec/` is the change itself, and the review comments on its lines. Give new sections a name in the heading, and keep the names of existing sections even if numbers shift.
-- Do not edit `spec/history.md`, and do not fill in `pr`, `decided` or "Decision". The bot writes them.
+- A pull request that adds a proposal MUST change `spec/` (CI fails otherwise). The proposal holds the reasons; the diff of `spec/` is the change itself, and the review comments on its lines. Give new sections a name in the heading, and keep the names of existing sections even if numbers shift.
+- Do not edit `spec/history.md`, and do not fill in `pr`, `decided`, `implementation` or "Decision". The bot writes them.
 - While the pull request is a draft, open questions may remain. They are what the discussion is about.
-- When `spec/` of emela-lang/emela has moved under the proposal, rebase onto `main`.
+- When `spec/` has moved on `main` under the proposal, rebase onto `main`.
 
 ### 3. Review and adoption
 
@@ -71,48 +74,46 @@ The pull request is merged when two members of the [Core team](https://github.co
 
 Merging a pull request that adds a proposal adopts it. Any Core member may merge once the conditions hold.
 
+The language's author (Allianaab2m) may merge a pull request without waiting for these conditions, by bypassing the ruleset; for a proposal, this adopts it alone, and "Decision" records that it was adopted without two approvals. The bypass is meant for pull requests that maintain this repository (workflows, the template, this file, the tool), for changes that need no proposal, and for urgent cases. A proposal normally waits for the approvals.
+
 ### 4. Rejection and withdrawal
 
-- A pull request is rejected when two members of the Core team other than its author comment `/reject` followed by the reasons. The bot closes it and keeps the proposal, with `status: rejected` and the reasons in "Decision", in `proposals/rejected/<slug>.md`.
+- A pull request is rejected when two members of the Core team other than its author comment `/reject` followed by the reasons. The `Reject` workflow closes it and keeps the proposal, with `status: rejected` and the reasons in "Decision", in `proposals/rejected/<slug>.md`.
 - The language's author (Allianaab2m) rejects a pull request alone with `/reject`.
 - A pull request closed without `/reject` (withdrawn by its author) records nothing.
 
 ### 5. Veto
 
-The language's author keeps the right to veto an adopted proposal until it is `implemented`. The author comments `/veto` followed by the reasons on the merged pull request. The bot then:
+The language's author keeps the right to veto an adopted proposal until it is `implemented`. The author comments `/veto` followed by the reasons on the merged pull request. The `Veto` workflow then, in one commit on `main`:
 
+- reverts the changes the pull request made to `spec/`, and adds an entry for the veto to `spec/history.md`
 - moves the proposal to `proposals/vetoed/<slug>.md` with `status: vetoed` and the reasons in "Decision"
-- opens a pull request in emela-lang/emela that reverts the transcription of its changes to `spec/`
-- closes the implementation issue as not planned
 
-When the implementation already depends on the change, the revert of `spec/` does not apply and is done by hand together with the implementation. A proposal that is `implemented` is not vetoed; reversing it takes a new proposal.
+and closes the implementation issue as not planned. When the changes do not revert cleanly (`spec/` changed the same lines since), the workflow records nothing; the revert and the record are made by hand in a pull request. A proposal that is `implemented` is not vetoed; reversing it takes a new proposal.
 
 ### 6. After adoption
 
-When a pull request that adds a proposal is merged, emela-bot:
+When a pull request that adds a proposal is merged, emela-bot (the `Adopted` workflow):
 
-1. writes `status: accepted`, `pr` and `decided` into the proposal, and the approving reviews (their authors and bodies) into "Decision", on `main` of this repository
-2. opens a pull request in emela-lang/emela with the label `rfc-transcription` that applies the same changes to `spec/` (`git apply --3way`) and adds an entry to `spec/history.md`, and adds it to the merge queue. The transcription is not reviewed again: it is the diff the Core team approved. Its commit is authored by emela-bot, with the author of the proposal's pull request in a `Co-authored-by` trailer
-3. when the transcription is merged, opens an issue `Implement: <title>` in emela-lang/emela with the label `implementation`, and writes it into `implementation` of the proposal
+1. writes `status: accepted`, `pr` and `decided` into the proposal, the approving reviews (their authors and bodies) into "Decision", and an entry into `spec/history.md`, on `main`
+2. opens an issue `Implement: <title>` in emela-lang/emela with the label `implementation`, and writes it into `implementation` of the proposal
 
-When the changes do not apply (`spec/` of emela-lang/emela changed the same lines after the proposal was opened), the transcription fails and is applied by hand. Do it soon: the copy of `spec/` is not updated while a transcription is open (see "The copy of `spec/`"), so new proposals are written against a stale copy. When two transcriptions change `spec/history.md` at once, one of them conflicts; run the workflow again by hand with the pull request's number.
-
-The new proposal, its adoption, rejection and veto are posted to Discord.
+The `Mirror` workflow then copies `spec/` to emela-lang/emela. The new proposal, its adoption, rejection and veto are posted to Discord.
 
 ### 7. Implementation
 
 - The person who implements the proposal, who may not be its author, assigns themselves to the implementation issue. An issue with no assignee is open for anyone to take.
-- The proposal is implemented following `spec/` (the `emela-implement` skill). Its pull request starts its description with `Implements: emela-lang/rfc/proposals/<slug>.md`.
+- The proposal is implemented following `spec/` (the `emela-implement` skill of emela-lang/emela). Its pull request starts its description with `Implements: emela-lang/spec/proposals/<slug>.md`.
 - A proposal implemented as an experimental feature (`[intro.experimental]`) stays `accepted`, and its implementation issue stays open: the pull request refers to the issue with `Refs #<issue>`, not `Closes`. The pull request that makes it stable closes the issue.
-- When the implementation issue is closed as completed, emela-bot sets the proposal's `status` to `implemented`.
+- When the implementation issue is closed as completed, the `RFC implemented` workflow of emela-lang/emela sets the proposal's `status` to `implemented`.
+- When the implementation finds that `spec/` is wrong or incomplete, the fix is a pull request here (with a proposal if it alters meaning) before or alongside the implementation. A pull request of emela-lang/emela does not change `spec/`.
 
-## The copy of `spec/`
+## The copy in emela-lang/emela
 
-`spec/` of emela-lang/emela is the specification; `spec/` here is its copy.
+`spec/` and `tools/spec` of emela-lang/emela are copies of those here, read by the compiler's developers, its tests and its agents.
 
-- Only pull requests that add a proposal and emela-bot change `spec/` here. A change of the specification that needs no proposal is made in emela-lang/emela.
-- When `spec/` changes on `main` of emela-lang/emela, emela-bot pushes it to `main` here.
-- While a transcription (`rfc-transcription`) is open, the copy is not updated; otherwise an adopted change would be overwritten by the specification that does not have it yet. The merge of the transcription updates the copy.
+- When `spec/` or `tools/spec` changes on `main` here, the `Mirror` workflow replaces them in emela-lang/emela with those of `main`, in a pull request on the branch `spec-mirror` with the label `spec-mirror`, and adds it to the merge queue. Its commit is emela-bot's, with the authors of the copied commits as co-authors. `spec/.source` there names the commit of this repository it copies.
+- The copy is not reviewed again. A pull request of emela-lang/emela that changes them is refused by its CI.
 
 ## Status
 
@@ -144,7 +145,7 @@ implementation: emela-lang/emela#1234   # written by emela-bot
 ```
 
 - `touches` lists the names of every section the proposal changes (`spec/README.md`, "Section names"). A new section is written with its planned name and `(new)` (`ext.c-host (new)`).
-- `issue` names the repository of the issue (`emela-lang/emela#374`, `emela-lang/rfc#3`).
+- `issue` names the repository of the issue (`emela-lang/emela#374`, `emela-lang/spec#3`).
 - `pr` is the number of the proposal's pull request in this repository. Proposals adopted before this repository existed name their pull request in emela-lang/emela (`emela-lang/emela#380`).
 - `implementation` is the implementation issue. emela-bot writes it when it opens the issue, and uses it to close the issue on a veto and to find the proposal when the issue is closed.
 

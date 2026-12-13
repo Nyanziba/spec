@@ -1,0 +1,109 @@
+name: Mirror
+
+# Copies spec/ and tools/spec to emela-lang/emela (README.md, "The copy in emela-lang/emela"). After
+# a push to main that changes them, emela-bot replaces spec/ and tools/spec there with those of main,
+# writes the commit it copied into spec/.source, and pushes the result to the branch `spec-mirror`
+# in a pull request with the label `spec-mirror`, which is added to the merge queue. The copy is not
+# reviewed again: every change to it was reviewed here.
+#
+# The commit is emela-bot's, with the authors of the commits it copies (and their co-authors) as
+# co-authors. One pull request carries every change not yet merged; a later push replaces its
+# commit. `workflow_dispatch` runs it again, for example after the merge queue rejected the copy.
+
+on:
+  push:
+    branches: [main]
+    paths: [spec/**, tools/spec/**]
+  workflow_dispatch:
+
+concurrency:
+  group: mirror
+  cancel-in-progress: true
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: "Mint token (GitHub App: emela-bot)"
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: emela-lang
+          repositories: ${{ github.event.repository.name }},emela
+
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: spec
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          repository: emela-lang/emela
+          ref: main
+          path: emela
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: true
+
+      - name: Copy spec/ and tools/spec
+        id: copy
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          REPO: ${{ github.repository }}
+        run: |
+          new="$(git -C spec rev-parse HEAD)"
+          old="$(cat emela/spec/.source 2>/dev/null || true)"
+          rsync -a --delete --exclude .source spec/spec/ emela/spec/
+          rsync -a --delete --exclude target spec/tools/spec/ emela/tools/spec/
+          cd emela
+          if [ -z "$(git status --porcelain -- spec tools/spec)" ]; then
+            echo "emela-lang/emela already has spec/ and tools/spec of $new"
+            exit 0
+          fi
+          echo "$new" > spec/.source
+          # The commits copied, and the people who wrote them.
+          # Without a previous copy (the first one), only the last commit is named.
+          range=(-1 "$new")
+          if [ -n "$old" ] && git -C ../spec cat-file -e "$old^{commit}" 2>/dev/null; then range=("$old..$new"); fi
+          git -C ../spec log --format='- %s (%h)' "${range[@]}" -- spec tools/spec > "$RUNNER_TEMP/log"
+          git -C ../spec log --format='%(trailers:key=Co-authored-by,valueonly)' "${range[@]}" -- spec tools/spec \
+            | sed '/^$/d' > "$RUNNER_TEMP/coauthors"
+          for sha in $(git -C ../spec log --format=%H "${range[@]}" -- spec tools/spec); do
+            gh api "repos/$REPO/commits/$sha" --jq 'select(.author != null and .author.type == "User") | "\(.author.login) <\(.author.id)+\(.author.login)@users.noreply.github.com>"'
+          done >> "$RUNNER_TEMP/coauthors"
+          ../spec/.github/scripts/bot-git.sh
+          git switch -c spec-mirror
+          git add -A spec tools/spec
+          {
+            echo "docs(spec): $REPO@${new:0:7} を写す"
+            echo
+            echo "$REPO の spec/ と tools/spec を写す．"
+            echo
+            cat "$RUNNER_TEMP/log"
+            echo
+            grep -v "\[bot\]" "$RUNNER_TEMP/coauthors" | sort -u | sed 's/^/Co-authored-by: /'
+          } > "$RUNNER_TEMP/message"
+          git commit -F "$RUNNER_TEMP/message"
+          git push --force origin HEAD:spec-mirror
+          url="$(gh pr list --repo emela-lang/emela --head spec-mirror --state open --json url --jq '.[0].url // empty')"
+          if [ -z "$url" ]; then
+            gh label create spec-mirror --repo emela-lang/emela --color C5DEF5 \
+              --description "Copies spec/ from emela-lang/spec" 2>/dev/null || true
+            url="$(gh pr create --repo emela-lang/emela --base main --head spec-mirror --label spec-mirror \
+              --title "docs(spec): $REPO の spec/ を写す" \
+              --body "Copies \`spec/\` and \`tools/spec\` from [$REPO]($GITHUB_SERVER_URL/$REPO). Opened and merged by its \`Mirror\` workflow; every change was reviewed there. Do not edit this pull request: change $REPO instead.")"
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Add the copy to the merge queue
+        if: steps.copy.outputs.head != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO: emela-lang/emela
+        run: emela/scripts/ci/enqueue.sh "${{ steps.copy.outputs.url }}" "${{ steps.copy.outputs.head }}"

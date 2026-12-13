@@ -1,0 +1,155 @@
+name: Reject
+
+# Rejects a proposal (README.md, "Rejection and withdrawal"). A comment on an open pull request with
+# the label `proposal` whose first line is `/reject`, followed by the reasons, counts when its
+# author is a member of the Core team (has write access to this repository) other than the author
+# of the pull request. The pull request is rejected when two such members have commented `/reject`,
+# or when the language's author has. The bot then closes the pull request, keeps the proposal as it
+# stood, with the reasons, in `proposals/rejected/`, and posts the rejection to Discord.
+
+on:
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: reject-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+env:
+  AUTHOR: Allianaab2m
+
+jobs:
+  reject:
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.issue.state == 'open' &&
+      contains(github.event.issue.labels.*.name, 'proposal') &&
+      startsWith(github.event.comment.body, '/reject')
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: "Mint token (GitHub App: emela-bot)"
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: emela-lang
+          repositories: ${{ github.event.repository.name }}
+
+      - name: Count the rejections
+        id: count
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          PR_AUTHOR: ${{ github.event.issue.user.login }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+        run: |
+          core() {
+            case "$(gh api "repos/$REPO/collaborators/$1/permission" --jq .permission 2>/dev/null)" in
+              admin|maintain|write) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+          # The last `/reject` of each person, as JSON lines.
+          gh api --paginate "repos/$REPO/issues/$PR/comments" --jq '
+            .[] | select((.body | split("\n")[0] | gsub("^\\s+|\\s+$"; "")) == "/reject")
+                | {login: .user.login, body: .body, created_at: .created_at} | @json' \
+            | jq -s 'group_by(.login) | map(last) | .[] | @json' -r > "$RUNNER_TEMP/rejections"
+          : > "$RUNNER_TEMP/counted"
+          alone=false
+          while read -r line; do
+            login="$(jq -r .login <<< "$line")"
+            if [ "$login" = "$AUTHOR" ]; then alone=true; echo "$line" >> "$RUNNER_TEMP/counted"; continue; fi
+            if [ "$login" = "$PR_AUTHOR" ] || ! core "$login"; then continue; fi
+            echo "$line" >> "$RUNNER_TEMP/counted"
+          done < "$RUNNER_TEMP/rejections"
+          n="$(grep -c . "$RUNNER_TEMP/counted" || true)"
+          if [ "$alone" = true ] || [ "$n" -ge 2 ]; then
+            echo "rejected=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "rejected=false" >> "$GITHUB_OUTPUT"
+          if [ "$COMMENTER" != "$PR_AUTHOR" ] && core "$COMMENTER"; then
+            msg="\`/reject\` from $COMMENTER is counted ($n of 2). The pull request is rejected when another member of the Core team, other than its author, comments \`/reject\` too."
+          else
+            msg="\`/reject\` counts only from members of the Core team other than the author of the pull request ($n of 2 so far)."
+          fi
+          gh pr comment "$PR" --repo "$REPO" --body "$msg"
+
+      - uses: actions/checkout@v7
+        if: steps.count.outputs.rejected == 'true'
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: true
+
+      - uses: emela-lang/setup-emela@v1
+        if: steps.count.outputs.rejected == 'true'
+        with:
+          version: 0.29.0
+
+      # The proposal is taken from the pull request's last commit as a file; nothing in it runs.
+      - name: Record the rejection
+        if: steps.count.outputs.rejected == 'true'
+        id: record
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+        run: |
+          file="$(.github/scripts/proposal-of.sh "$PR")"
+          slug="$(basename "$file" .md)"
+          git fetch --depth=1 origin "refs/pull/$PR/head"
+          mkdir -p "$RUNNER_TEMP/proposal"
+          git show "FETCH_HEAD:$file" > "$RUNNER_TEMP/proposal/$slug.md"
+          # The reasons of each member, in the order they commented.
+          jq -s -r 'sort_by(.created_at) | .[] | .login + ":\n\n" + (.body | gsub("\r"; "") | split("\n")[1:] | join("\n") | gsub("^\\s+|\\s+$"; "")) + "\n"' \
+            "$RUNNER_TEMP/counted" > "$RUNNER_TEMP/reasons.md"
+          last="$(jq -s -r 'map(.created_at) | max' "$RUNNER_TEMP/counted")"
+          date="$(TZ=Asia/Tokyo date -d "$last" +%F)"
+          emela run tools/spec -- --root . reject "$RUNNER_TEMP/proposal/$slug.md" "$RUNNER_TEMP/reasons.md" "$date" "$PR" \
+            | tee "$RUNNER_TEMP/out"
+          path="$(sed -n 's/^recorded the rejection in //p' "$RUNNER_TEMP/out")"
+          .github/scripts/bot-git.sh
+          git add proposals/rejected
+          git commit -m "docs(proposal): $slug の却下を記録する" -m "#$PR"
+          git push origin HEAD:main
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+          echo "names=$(jq -s -r 'map(.login) | join(" and ")' "$RUNNER_TEMP/counted")" >> "$GITHUB_OUTPUT"
+          first="$(jq -s -r 'sort_by(.created_at) | .[0].body | gsub("\r"; "") | split("\n")[1:] | join(" ") | gsub("^\\s+|\\s+$"; "")' "$RUNNER_TEMP/counted")"
+          printf '%s' "$first" > "$RUNNER_TEMP/first"
+
+      - name: Close the pull request
+        if: steps.count.outputs.rejected == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          NAMES: ${{ steps.record.outputs.names }}
+          RECORD: ${{ steps.record.outputs.path }}
+          SERVER: ${{ github.server_url }}
+        run: |
+          gh pr close "$PR" --repo "$REPO" --comment "Rejected by $NAMES. The proposal is kept in [\`$RECORD\`]($SERVER/$REPO/blob/main/$RECORD)."
+
+      - name: Post the rejection
+        if: steps.count.outputs.rejected == 'true'
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_PROPOSAL_WEBHOOK }}
+          TITLE: ${{ github.event.issue.title }}
+          URL: ${{ github.event.issue.html_url }}
+          PR: ${{ github.event.issue.number }}
+          SLUG: ${{ steps.record.outputs.slug }}
+        run: |
+          .github/scripts/discord.sh "Rejected: ${TITLE#proposal: }" "$URL" "$(cat "$RUNNER_TEMP/first")" 12189699 "$SLUG" "#$PR"
+
+      - name: Report a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: gh pr comment "$PR" --repo "$REPO" --body "Recording the rejection failed. See $RUN"

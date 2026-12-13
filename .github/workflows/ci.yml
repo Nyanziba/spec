@@ -1,0 +1,68 @@
+name: CI
+
+# Checks a pull request (README.md, "Pull request" and "Review and adoption"):
+#
+# - a pull request that adds a proposal also changes spec/, and does not edit spec/history.md
+#   (emela-bot writes it). A pull request that changes spec/ without a proposal is a change that
+#   does not alter meaning (README.md, "When to write a proposal"); the review judges that
+# - the tests of tools/spec, when it changed
+# - `spec check`: section names, references, and the front matter of every proposal
+# - `spec ready` for the proposal it adds, once the pull request is ready for review: `status:
+#   draft`, no open questions, and no Japanese text. A draft pull request skips this
+#
+# On main it runs after every push, including those of emela-bot. The tool is the Emela program in
+# tools/spec, run from the commit being checked.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: emela-lang/setup-emela@v1
+        with:
+          version: 0.29.0
+
+      - name: Pair proposals with spec/
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          added="$(git diff --name-only --diff-filter=A "$BASE...HEAD" -- proposals | grep -E '^proposals/[^/]+\.md$' || true)"
+          spec="$(git diff --name-only "$BASE...HEAD" -- spec | grep -vx spec/history.md || true)"
+          if [ -n "$added" ] && [ -z "$spec" ]; then
+            echo "::error::the pull request adds $(echo $added) but does not change spec/; apply the change to the specification in the same pull request"
+            exit 1
+          fi
+          if [ -n "$added" ] && git diff --name-only "$BASE...HEAD" | grep -qx spec/history.md; then
+            echo "::error::do not edit spec/history.md; emela-bot writes it when the proposal is adopted"
+            exit 1
+          fi
+          echo "$added" | sed -n 's|^proposals/\(.*\)\.md$|\1|p' > "$RUNNER_TEMP/slugs"
+
+      - name: Test tools/spec
+        run: emela test tools/spec
+
+      - name: Check section names and proposals
+        run: emela run tools/spec -- --root . check
+
+      - name: Check that the proposal can be adopted
+        if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+        run: |
+          status=0
+          while read -r slug; do
+            [ -n "$slug" ] || continue
+            emela run tools/spec -- --root . ready "$slug" || status=1
+          done < "$RUNNER_TEMP/slugs"
+          exit "$status"
