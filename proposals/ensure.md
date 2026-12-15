@@ -1,11 +1,13 @@
 ---
 title: ensure statements
 authors: [somnicattus]
-status: draft
+status: accepted
 issue:
 touches: [intro.experimental, grammar.expr, lex.continuation, kw.reserved, kw.future, fn.block, fn.ensure (new), fn.loop, dyn.order, fmt.block, diag.list]
 requires: []
 related: [loop-expression, match-guard-where, guard-type, future-reserved-words]
+pr: 15
+decided: 2026-12-16
 ---
 
 # ensure statements
@@ -203,3 +205,9 @@ The first version of this proposal wrote `ensure c else { B }`. `else` names the
 ## Open questions
 
 ## Decision
+
+Approved by Allianaab2m and kisepichu.
+
+kisepichu:
+
+LGTM です！
