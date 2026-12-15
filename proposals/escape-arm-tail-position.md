@@ -89,7 +89,7 @@ Interactions with other constructs follow directly from the existing rules of `[
 
 - **`with` inside the target of `escape`**: `with h = Conn { work(h) } escape { Retry -> next() }`. Any failure raised inside `work(h)` runs the `release` of `h` before control reaches the `escape` arm, so the tail call in the arm does not cross the `with`.
 - **`escape` inside `with`**: `with h = Conn { work(h) escape { Retry -> next() } }`. The body of `with` is not a tail position, so the `escape` is not in tail position, and neither are its arms.
-- **`with` inside an `escape` arm`**: `work() escape { Retry -> with h = Conn { next() } }`. The body of `with` is not a tail position, so `next()` is not in tail position.
+- **`with` inside an `escape` arm**: `work() escape { Retry -> with h = Conn { next() } }`. The body of `with` is not a tail position, so `next()` is not in tail position.
 - **Nested `escape` inside the target of an outer `escape`**: `{ work() escape { Timeout -> next() } } escape { Fatal -> 0 }`. The target of the outer `escape` is not a tail position, so the inner `escape` is not in tail position, and neither are its arms.
 - **Nested `escape` inside an arm of an outer `escape`**: `work() escape { Timeout -> fallback() escape { Fatal -> next() } }`. Both `escape` expressions are in tail position, so the arm of the inner `escape` is in tail position.
 - **Postfix `?` and `?T?` (`option-error-operators`)**: The operand of `?` or `?T?` sits inside the target expression of the `escape` it stands for, not in an arm, so it remains not in tail position.
