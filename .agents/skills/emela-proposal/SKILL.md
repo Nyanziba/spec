@@ -69,7 +69,7 @@ Only when the author asks. It is the same from a branch of `emela-lang/spec` and
    The label `proposal` is added automatically, and the Core team is asked to review (CODEOWNERS).
 
 - Do not write a bare `@name` in commit messages, the title or the description (it mentions a real user). Put code in backquotes.
-- Changes from the review are pushed as commits to the same pull request, after checking them with the author. A new commit dismisses the approvals given before it. Keep the proposal and `spec/` consistent in every commit. When `spec/` moved on `main`, rebase onto it.
+- Changes from the review are pushed as commits to the same pull request, after checking them with the author. A new commit dismisses the approvals given before it. Keep the proposal and `spec/` consistent in every commit. When the pull request has conflicts with `main`, rebase onto it. Without conflicts it need not be rebased: CI checks the result of merging it into `main`, and a rebase dismisses the approvals given before it. When `main` changes a section that the proposal changes or relies on, check whether the proposal still holds, and push a change only if it needs one.
 - Mark the pull request ready for review only when "Open questions" is empty and the proposal file is in English: `spec ready <slug>` checks both, and CI runs it once the pull request is ready.
 
 ## 3. Review a proposal's pull request
@@ -84,7 +84,7 @@ When a member of the Core team asks you to review a proposal's pull request (by 
    - requirement keywords and terms of `spec/glossary.md`; explanations by analogy with other languages; hedging that belongs in "Open questions"
    - the motivation holds against what the current specification already allows; rejected and vetoed proposals and open pull requests that cover the same ground
    - Compatibility: programs that compile now and stop compiling or change meaning. Such a change lands only in a minor release; a large or breaking change says whether it first lands as an experimental feature (`[intro.experimental]`) in patch releases (`docs/release.md` of emela-lang/emela)
-3. Report the problems, most serious first, each with the file and line of the diff. Separate what blocks adoption from what is a matter of taste. Then say whether CI would pass (`spec check`, `spec ready`, a change to `spec/` together with the proposal).
+3. Report the problems, most serious first, each with the file and line of the diff. Separate what blocks adoption from what is a matter of taste. A fix pushed after an approval dismisses it, so a member who asks for any fix, even a typo fix, comments rather than approves until the fix is pushed. Then say whether CI would pass (`spec check`, `spec ready`, a change to `spec/` together with the proposal).
 
 ## 4. After the decision
 

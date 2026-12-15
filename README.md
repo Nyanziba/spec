@@ -59,7 +59,7 @@ local draft ──> draft pull request: proposals/<slug>.md + spec/
 - A pull request that adds a proposal MUST change `spec/` (CI fails otherwise). The proposal holds the reasons; the diff of `spec/` is the change itself, and the review comments on its lines. Give new sections a name in the heading, and keep the names of existing sections even if numbers shift.
 - Do not edit `spec/history.md`, and do not fill in `pr`, `decided`, `implementation` or "Decision". The bot writes them.
 - While the pull request is a draft, open questions may remain. They are what the discussion is about.
-- When `spec/` has moved on `main` under the proposal, rebase onto `main`.
+- When the pull request has conflicts with `main`, rebase onto `main`. Without conflicts it need not be rebased: CI checks the result of merging it into `main`, and a rebase dismisses the approvals given before it ("Review and adoption"). When `main` changes a section that the proposal changes or relies on, check whether the proposal still holds, and push a change only if it needs one.
 
 ### 3. Review and adoption
 
@@ -68,7 +68,7 @@ Mark the pull request ready for review when the proposal has no open questions l
 The pull request is merged when two members of the [Core team](https://github.com/orgs/emela-lang/teams/core) other than its author have approved its head commit. The ruleset of `main` enforces this:
 
 - Only approvals from members of the Core team count: write access to this repository is given only to the Core team (and emela-bot). Anyone may review and approve; other approvals are welcome and do not count toward the two.
-- A new commit dismisses the approvals given before it.
+- A new commit dismisses the approvals given before it. A reviewer who suggests a change, even a typo fix, comments without approving, and approves once the change is pushed.
 - A review that requests changes blocks the merge until it is resolved. A Core member who thinks the proposal should be revised, not rejected, requests changes.
 - Every review conversation is resolved before the merge.
 
