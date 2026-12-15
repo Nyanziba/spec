@@ -2,7 +2,7 @@
 title: Request queues, for replying to one chosen waiting task
 authors: [somnicattus]
 status: draft
-issue: emela-lang/rfc#1
+issue: emela-lang/spec#1
 touches: [task, task.request-queue (new), api.std.request-queue (new), lib.layers, module.resolution, trait.builtin, dyn.memory, diag.list, glossary.context]
 requires: []
 related: []
@@ -197,7 +197,7 @@ A Deferred is already a container filled once. Giving it a value that refers to 
 
 ### A reply box opened by the asking task, and an address
 
-The asking task opens a reply box in its own with and gets an address from it, a value that it sends to the answering task through a Queue or State. This is the shape described in emela-lang/rfc#1. It needs more parts (the box, the address, and a Queue to carry requests), the life of the address needs rules of its own, and sending to an address needs an effect, since an address is not a capability: a value through which a container is written is close to the Ref rejected in `[open.list]` #21. In a request queue the reply box is the waiting `ask` itself, the pending request closes exactly when that `ask` stops waiting, and replying goes through the capability.
+The asking task opens a reply box in its own with and gets an address from it, a value that it sends to the answering task through a Queue or State. This is the shape described in emela-lang/spec#1. It needs more parts (the box, the address, and a Queue to carry requests), the life of the address needs rules of its own, and sending to an address needs an effect, since an address is not a capability: a value through which a container is written is close to the Ref rejected in `[open.list]` #21. In a request queue the reply box is the waiting `ask` itself, the pending request closes exactly when that `ask` stops waiting, and replying goes through the capability.
 
 ### Separate effects for the two sides
 
