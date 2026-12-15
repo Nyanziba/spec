@@ -8,6 +8,7 @@ requires: []
 related: [loop-expression, match-guard-where, guard-type, future-reserved-words]
 pr: 15
 decided: 2026-12-16
+implementation: emela-lang/emela#1130
 ---
 
 # ensure statements
