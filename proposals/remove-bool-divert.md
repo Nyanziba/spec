@@ -1,11 +1,13 @@
 ---
 title: Remove postfix ! and ? on Bool
 authors: [somnicattus]
-status: draft
+status: accepted
 issue:
 touches: [intro.experimental, fn.operator, error.escape, error.fails, type.rules, lib.prelude, lib.api-rules, api.bool, diag.list]
 requires: [option-error-operators]
 related: [ensure]
+pr: 27
+decided: 2026-12-17
 ---
 
 # Remove postfix `!` and `?` on `Bool`
@@ -138,3 +140,21 @@ None specific to this change.
 ## Open questions
 
 ## Decision
+
+Approved by Allianaab2m and kisepichu.
+
+kisepichu:
+
+いくつか例考えたんですが確かにどれもよりきれいな代替の書き方あるんだなとなりました(キャッチーな `False!?!?` が消えてしまい悲しい...(`None!?!?` ならある))
+
+blocker ではありませんが `Map`/`Set`/`Array` に `all`/`any` がないようなので別で追加したいですね
+
+before
+```emel
+all_valid = map.each(|k, v| is_valid(k, v)!)?
+```
+
+after こう書きたい
+```emel
+all_valid = map.all(is_valid)
+```
