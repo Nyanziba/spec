@@ -8,6 +8,7 @@ requires: [option-error-operators]
 related: [ensure]
 pr: 27
 decided: 2026-12-17
+implementation: emela-lang/emela#1139
 ---
 
 # Remove postfix `!` and `?` on `Bool`
