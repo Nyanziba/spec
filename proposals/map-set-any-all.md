@@ -8,6 +8,7 @@ requires: [each]
 related: [array]
 pr: 28
 decided: 2026-12-17
+implementation: emela-lang/emela#1141
 ---
 
 # any and all for Map and Set
