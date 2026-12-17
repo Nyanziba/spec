@@ -1,11 +1,13 @@
 ---
 title: any and all for Map and Set
 authors: [Alliana]
-status: draft
+status: accepted
 issue:
 touches: [api.std.map, api.std.set]
 requires: [each]
 related: [array]
+pr: 28
+decided: 2026-12-17
 ---
 
 # any and all for Map and Set
@@ -115,3 +117,19 @@ Additive. A user module that defines its own `any` or `all` is not affected, bec
 ## Open questions
 
 ## Decision
+
+Approved by kisepichu and somnicattus.
+
+kisepichu:
+
+LGTM です！
+
+somnicattus:
+
+LGTM です！
+
+提案内容・仕様の差分ともに，既存の `List` の `any` / `all` や `each` の設計と揃っていて分かりやすいと思います．`Map` の述語を `fn(K, V) -> Bool` にする判断も `fold` / `each` / `filter` と一貫しており賛成です．
+
+1 点だけ将来の方向性についての所感（この PR を止めるものではありません）
+
+`fold` / `each` / `filter` / `any` / `all` とコレクションごとに同型の走査関数が増えてきているので，いつかは共通の trait のデフォルト実装でまとめて提供できると嬉しいなと感じました．関連型やエラー・効果多相，メソッド名の衝突，`Map` の 2 引数規約など前提の論点が多いので今すぐではないと思いますが，別件として気になっています．
