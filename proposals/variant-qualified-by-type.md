@@ -1,7 +1,7 @@
 ---
 title: Variants qualified by the name of their enum
 authors: [Allianaab2m]
-status: accepted
+status: implemented
 issue:
 touches: [data.enum, module.resolution, diag.list]
 requires: []
