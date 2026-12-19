@@ -3,7 +3,7 @@ title: "A named item binds the capability that provides an effect by name"
 authors: [somnicattus]
 status: draft
 issue: emela-lang/spec#19
-touches: [grammar.decl, effect.with, effect.use, effect.handler, effect.escape, effect.label, effect.host, effect.external, type.rules, dyn.with, module.resolution, task.group, task.background, task.combinators, task.deferred, glossary.terms, lsp.code-action, diag.list]
+touches: [grammar.decl, effect.with, effect.use, effect.handler, effect.escape, effect.label, effect.host, effect.external, type.rules, dyn.with, module.resolution, task.group, task.background, task.combinators, task.deferred, glossary.terms, lsp.code-action, open.next, diag.list]
 requires: []
 related: [named-item-not-by-name, capability-identity, effect-alias]
 ---
@@ -17,7 +17,7 @@ related: [named-item-not-by-name, capability-identity, effect-alias]
 - As every named item, it provides nothing by name (`[effect.with]`). It requires E, which an item without a name of the same with can provide, as for the requirements of the other items.
 - It replaces `x = use E` (W4401, a compile error from 0.30) where x is passed as an argument or stored, and the helps of W4401, E4404 and E5003 name it.
 - An effect that is not a label, written as an item without a name, stays a compile error (E4202).
-- The built-in handler `Deferred` has the name of its effect and is opened without parentheses (`with d = Deferred`). In 0.29 that form keeps opening a new Deferred, with a warning, and `Deferred()` is accepted. From 0.30 it binds.
+- The built-in handler `Deferred` has the name of its effect and is opened without parentheses (`with d = Deferred`). In 0.29 that form keeps opening a new Deferred, with a warning, and `Deferred()` is accepted. From 0.30 `with d = Deferred[Int]` binds.
 - It lands in a 0.29 patch release, so that W4401 can name it before `use E` written as an expression becomes a compile error in 0.30.
 
 ## Motivation
@@ -71,7 +71,7 @@ fn handle(msg: String) uses { Logger } {
 ### Meaning
 
 - `with x = E { body }` binds x to the capability that provides E by name at the item: an item without a name of the same with that provides E, as for the requirements of the items of a with (`[effect.with]`), or else the innermost with outside this with that provides E by name, or, if the same function has no such with, the one passed from the caller.
-- The item makes no handler and no capability. It runs no init and no release. It gives that capability a new identity, x, which begins when the body begins and ends when the with ends. The capability ends with the with that made it.
+- The item makes no handler and no capability. It runs no init and no release. It gives that capability a new identity, x, which this with makes at the item (`[dyn.with]` step 1) and which ends when the with ends. The capability ends with the with that made it.
 - It is a named item: it provides nothing by name, it is never overridden, and it does not satisfy the requirements of the other items of the same with (`[effect.with]`).
 - x keeps referring to that capability even if a with inside the body provides E again by name.
 - For a label L, x refers to the capability that provides L by name, and has the type that a capability of L has: `use L` under `[effect.label]` today, and `use E` of the underlying effect E if `label-no-capability` (#17) makes a label have no capabilities. This proposal does not change the label items `L by P`: whether they can be bound stays as `[effect.label]` (or `label-no-capability`) says.
@@ -116,7 +116,7 @@ fn handle(msg: String) uses { Logger } {
 
 ## Diagnostics
 
-- [ ] E4202: no longer given for a named item `x = E` without `by`. The item `E` without a name stays E4202.
+- [ ] E4202: no longer given for a named item `x = E` without `by`. An effect that is not a label, written as an item without a name, stays E4202.
 - [ ] E4105: no longer given for `x = L`. `x = L by P` is not changed.
 - [ ] E4104: no longer given for `Deferred()`, nor for a named item of `Queue` or `Semaphore` without parentheses, which binds. Given for an effect written with arguments in a named item (`x = Logger()`), with ``= help: write `Logger` without parentheses``. For `Deferred(1)`, the help is ``= help: write `Deferred()` `` (for `Deferred`, which takes no parameters): without parentheses, a named item would bind.
 - [ ] E4008: for a named item of a built-in handler that has the name of its effect, written without parentheses and type arguments (`with q = Queue` from the patch release, `with d = Deferred` from 0.30), the help is ``= help: write the types, like `Queue[...]`, or open a new one: `Queue(capacity: ...)` ``, with the name of the handler and its arguments (`Deferred()` for Deferred).
@@ -131,7 +131,7 @@ fn handle(msg: String) uses { Logger } {
 ## Compatibility
 
 - Until 0.30, no program changes meaning. The programs that become valid are E4202 (`x = E`), E4105 (`x = L`) and E4104 (`Deferred()`, and `x = Queue[Int]`, `x = Semaphore` without arguments) today. `with q = Queue`, E4104 today, becomes E4008.
-- From 0.30, `with d = Deferred[Int]` binds instead of opening, and `with d = Deferred` is E4008, after a minor version of W4102. Its quick fix inserts `()`. In emela-lang/emela (`5a7a850c`), the form is written twice in `std/task.emel`, twice in a comment of `std/deferred.emel`, and about 40 times in the tests and sources of `emela-types`, `emela-core`, `emela-lir`, `emela-codegen-c`, `emela-codegen-js`, `emela-codegen-wasm` and `emela-driver`; the specification writes it in `[task.combinators]` and `[task.deferred]`. They are rewritten before 0.30.
+- From 0.30, `with d = Deferred[Int]` binds instead of opening, and `with d = Deferred` is E4008, after a minor version of W4102. Its quick fix inserts `()`. In emela-lang/emela (`5a7a850c`), the form is written twice in `std/task.emel`, twice in a comment of `std/deferred.emel`, and about 40 times in the tests and sources of `emela-types`, `emela-core`, `emela-lir`, `emela-codegen-c`, `emela-codegen-js`, `emela-codegen-wasm` and `emela-driver`; the specification writes it in `[task.combinators]` and `[task.deferred]`. They are rewritten before 0.30. `[open.next]` lists the change for 0.30.
 - If `item-parentheses` (#35) is adopted, its W4101 would also apply to `with d = Deferred`. Such an item is reported with W4102 only, not with W4101, so that the warning tells that the meaning changes. From 0.30, a named item of these names without parentheses binds, and is not E4108 of `item-parentheses`.
 - Programs that use `x = use E` to pass or store a handler are rewritten before `use E` becomes a compile error in 0.30: the rest of the block is enclosed in `with x = E { ... }`. Where x does not leave the block, the meaning is kept. Where it leaves, the rewrite is E4405, and the program passes the capability down instead of out: an x that leaves is how the leak in Alternatives happens. In an init, `Self(log: use Logger)` is rewritten to a parameter of init, or to `provide` under `init-provide`.
 - For Deferred, the rewrite is available from 0.30 only: until then `with d = Deferred[Int]` opens a new Deferred (W4102), so W4401, E4404 and E5003 do not name `with x = E` for Deferred, and the quick fix of W4401 is not offered for it. In 0.30, `d = use Deferred[Int]` is rewritten to `with d = Deferred[Int] { ... }` by hand.
