@@ -75,6 +75,7 @@ fn handle(msg: String) uses { Logger } {
 - It is a named item: it provides nothing by name, it is never overridden, and it does not satisfy the requirements of the other items of the same with (`[effect.with]`).
 - x keeps referring to that capability even if a with inside the body provides E again by name.
 - For a label L, x refers to the capability that provides L by name, and has the type that a capability of L has: `use L` under `[effect.label]` today, and `use E` of the underlying effect E if `label-no-capability` (#17) makes a label have no capabilities. This proposal does not change the label items `L by P`: whether they can be bound stays as `[effect.label]` (or `label-no-capability`) says.
+- A label declared `default` that an item without a name of the same with provides together with its effect is provided to the body only, and does not satisfy the requirements of the other items (`[effect.label]`). It does not satisfy that of `x = L` either: in `with SystemConsole, d = DebugLog`, d binds the capability that provides DebugLog outside the with, while in `with SystemConsole { with d = DebugLog { ... } }` it binds SystemConsole. `[effect.label]` says so.
 
 ### Built-in handlers with the name of their effect
 
