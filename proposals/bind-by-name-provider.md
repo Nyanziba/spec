@@ -3,7 +3,7 @@ title: "A named item binds the capability that provides an effect by name"
 authors: [somnicattus]
 status: draft
 issue: emela-lang/spec#19
-touches: [grammar.decl, effect.with, effect.use, effect.handler, effect.escape, effect.label, effect.host, effect.external, type.rules, dyn.with, module.resolution, task.combinators, task.deferred, glossary.terms, lsp.code-action, diag.list]
+touches: [grammar.decl, effect.with, effect.use, effect.handler, effect.escape, effect.label, effect.host, effect.external, type.rules, dyn.with, module.resolution, task.group, task.background, task.combinators, task.deferred, glossary.terms, lsp.code-action, diag.list]
 requires: []
 related: [named-item-not-by-name, capability-identity, effect-alias]
 ---
@@ -57,7 +57,7 @@ fn handle(msg: String) uses { Logger } {
 ### Syntax
 
 - The grammar does not change: `with_item = [ lower_name "=" ] supply [ "by" by_right ]` (`[grammar.expr]`). The supply of a named item can now resolve to an effect or a label.
-- `x = E` where E is an effect, written as in `use E` (with its type arguments, `[effect.decl]`), and `x = L` where L is a label.
+- `x = E` where E is an effect, written as in `use E` (with its type arguments, `[effect.decl]`, which TaskGroup and Spawn MAY omit, `[task.group]`, `[task.background]`), and `x = L` where L is a label.
 
 ```emel
 fn handle(msg: String) uses { Logger } {
@@ -96,7 +96,7 @@ fn handle(msg: String) uses { Logger } {
 - If the type of the value of the body, the error type that leaves the body, or the R of the with contains x, it is a compile error (E4405), as for a capability made by a with (`[effect.escape]`).
 - The item requires E: in a with of several items, it adds { E } to requires(H), and x to the capabilities of the items (`[type.rules]`).
 - A host effect, a host kind or External cannot be bound (E4402), as it cannot be written in `use E` (`[effect.host]`, `[effect.external]`).
-- `[grammar.decl]` allows type arguments on a supply that names an effect (`x = State[Int]`, and `L by State[Int]`, which `[effect.label]` already allows).
+- `[grammar.decl]` allows type arguments on a supply that names an effect (`x = State[Int]`, and `L by State[Int]`, which `[effect.label]` already allows), and a set among them for a set type parameter of TaskGroup and Spawn (`x = TaskGroup[Boom, { Http }]`): a supply takes `type_arg`, as a type does.
 
 | Expression | Type | E | R |
 |---|---|---|---|
@@ -118,13 +118,13 @@ fn handle(msg: String) uses { Logger } {
 - [ ] E4202: no longer given for a named item `x = E`. The item `E` without a name stays E4202.
 - [ ] E4105: no longer given for `x = L`. `x = L by P` is not changed.
 - [ ] E4104: no longer given for `Deferred()`, nor for a named item of `Queue` or `Semaphore` without parentheses, which binds. Given for an effect written with arguments in a named item (`x = Logger()`), with ``= help: write `Logger` without parentheses``. For `Deferred(1)`, the help is ``= help: write `Deferred()` ``: without parentheses, a named item would bind.
-- [ ] E4008: for a named item of a built-in handler that has the name of its effect, written without parentheses and type arguments (`with q = Queue` from the patch release, `with d = Deferred` from 0.30), the help is ``= help: write the types, like `Queue[...]`, or open a new one: `Queue(capacity: ...)` ``, with the name of the handler and its arguments.
+- [ ] E4008: for a named item of a built-in handler that has the name of its effect, written without parentheses and type arguments (`with q = Queue` from the patch release, `with d = Deferred` from 0.30), the help is ``= help: write the types, like `Queue[...]`, or open a new one: `Queue(capacity: ...)` ``, with the name of the handler and its arguments (`Deferred()` for Deferred).
 - [ ] E4402: also for a named item `x = E` where E is a host effect, a host kind or External. The messages are `` `Async` is a host effect and cannot be bound``, `` `ProcessHost` is a host kind and cannot be bound`` and `` `External` cannot be bound``.
-- [ ] W4102 (new, until 0.30): a named item of a built-in handler that has the name of its effect, without parentheses (`with d = Deferred`, `with d = Deferred[Int]`). It tells that the meaning of the item changes in 0.30. The message is `` `d = Deferred` binds the Deferred provided by name from 0.30``, quoting the item as written; the note is ``= note: until then, it opens a new Deferred``; and the help is ``= help: write `Deferred()` to keep opening a new one``, keeping the type arguments (`Deferred[Int]()`). The language server offers the help as a quick fix (`[lsp.code-action]`). It is a warning of its own, separate from W4101 of `item-parentheses` (#35), whose message announces an error, not a change of meaning.
+- [ ] W4102 (new, until 0.30): a named item of a built-in handler that has the name of its effect, without parentheses (`with d = Deferred`, `with d = Deferred[Int]`). It tells that the meaning of the item changes in 0.30. The message is `` `d = Deferred` binds the Deferred provided by name from 0.30``, quoting the item as written; the note is ``= note: until then, it opens a new Deferred``; and the help is ``= help: write `Deferred()` to keep opening a new one``, keeping the type arguments (`Deferred[Int]()`). The language server offers the help as a quick fix, titled ``Write `Deferred[Int]()` `` with the type arguments as written (`[lsp.code-action]`). It is a warning of its own, separate from W4101 of `item-parentheses` (#35), whose message announces an error, not a change of meaning.
 - [ ] E4404: the help becomes ``= help: to pass the capability that provides `Logger`, bind it: `with log = Logger { ... }` ``, given also when the body of a with of the same function uses E by name.
 - [ ] W4401: the third help (for `x = use E` used other than as the receiver of operations) becomes ``= help: write `x <- Logger`, or bind it: `with x = Logger { ... }` ``, and is no longer left out.
 - [ ] W4401: where its third help is given, the language server offers a quick fix that encloses the statements after `x = use E` up to the end of its block in `with x = E { ... }`. It is not offered when no statement follows (`[lsp.code-action]`).
-- [ ] E5003: for an effect in the R of a callback, the help becomes ``= help: bind the capability that provides `Greeter` (`with g = Greeter { ... }`) and call its operations``, and is no longer left out. The help named a named item of a handler, which opens a new handler, as the helps of W4401 and E4404 did.
+- [ ] E5003: for an effect in the R of a callback, the help becomes ``= help: bind the capability that provides `Greeter` (`with g = Greeter { ... }`) and call its operations``, and is no longer left out. The help named a named item of a handler, which opens a new handler, as the helps of W4401 and E4404 did. It is given under the same conditions as before; a callback passed to a parameter that is not `@borrowed` cannot capture a capability either (E5003), and this proposal does not change that.
 
 ## Compatibility
 
@@ -136,10 +136,11 @@ fn handle(msg: String) uses { Logger } {
 
 ## Implementation
 
-- `emela-resolve`: resolve the supply of a named item to an effect or a label, including a built-in handler that has the name of its effect (the twin handler); give the helps of W4401, E4404 and E5003.
+- `emela-resolve`: resolve the supply of a named item to an effect or a label, including a built-in handler that has the name of its effect (the twin handler).
+- `emela-types` and `emela-driver`: the helps of W4401, E4404 and E5003, and the removal of the rule that leaves them out.
 - `emela-types`: make an identity for the item and remove it from the R of the body; add E to the requirements of the item; leave the item out of precedence; warn with W4102 until 0.30.
 - Lowering: the item takes the evidence of the handler that provides E by name at the item, the same lookup and ordering as `x = E.M(...)` makes for the handler whose member it opens, and makes no handler and no release.
-- The checks of E for `use E` (its type arguments, E4402) are reused.
+- The checks of E for `use E` are reused for E4402. For the type arguments they are not: the check of `use E` lets every built-in effect omit them (`is_intrinsic_effect` in `emela-types`), while the item lets only TaskGroup and Spawn omit them, as `[task.group]` and `[task.background]` say, so that `with q = Queue` is E4008.
 - Diagnostics and quick fixes as above.
 
 ## Alternatives

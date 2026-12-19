@@ -240,8 +240,8 @@ capabilities: x, y
   - E3105 (a constructor pattern omits named fields): offers two fixes. One adds `..` after the fields written (``Ignore the remaining fields with `..` ``). The other adds the missing fields after the fields written, in declaration order, each as a field that binds its name (`User(id:)` becomes `User(id:, name:)`; ``Add missing fields `name:` ``).
   - W3101 (an unreachable arm): removes the arm, in a match or an escape. When nothing else is on its lines, the lines are removed with it. The title is ``Remove unreachable arm``.
   - W3301 (a derived implementation that is never required): removes the trait from `derive`, together with the `,` that separates it from its neighbour. When it is the only trait, the whole `derive` clause is removed. The title has the form ``Remove `Show` from `derive` ``.
-  - W4102 (a named item of `Deferred` without parentheses, whose meaning changes in 0.30, `[effect.with]`): inserts `()` after the name and its type arguments. The title is ``Write `Deferred()` ``.
-  - W4401 (`use E` written as an expression), where its last help is given for `x = use E`: encloses the statements after it up to the end of its block in `with x = E { ... }`, and removes `x = use E`. It is not offered when no statement follows. The title has the form ``Bind `x` with `with x = Logger` ``.
+  - W4102 (a named item of `Deferred` without parentheses, whose meaning changes in 0.30, `[effect.with]`): inserts `()` after the name and its type arguments. The title has the form ``Write `Deferred[Int]()` ``, with the type arguments as written.
+  - W4401 (`use E` written as an expression), besides the two fixes that `[diag.list]` names, where its last help is given for `x = use E`: encloses the statements after it up to the end of its block in `with x = E { ... }`, and removes `x = use E`. It is not offered when no statement follows. The title has the form ``Bind `x` with `with x = Logger` ``.
 - There is no diagnostic for unused imports, so there is no quickfix that removes them.
 
 ## Inlay hints `[lsp.inlay-hint]`
