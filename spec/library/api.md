@@ -608,7 +608,7 @@ The platform layer and the test layer (`[lib.layers]`).
 import Std.Console.{Console, SystemConsole}
 
 fn main() {
-  with SystemConsole {
+  with SystemConsole() {
     console <- Console
     console.print_line("hi")
   }
@@ -644,7 +644,7 @@ The platform layer and the test layer (`[lib.layers]`). What the process has exa
 | `exit_code_to_int` | `exit_code_to_int(code: ExitCode) -> Int` | The number of the exit code. Implemented in Emela |
 | `EXIT_SUCCESS` | `const EXIT_SUCCESS: ExitCode` | `exit_code(0)` |
 | `EXIT_FAILURE` | `const EXIT_FAILURE: ExitCode` | `exit_code(1)` |
-| `Process` | `layer Process { Platform, SystemArgs, SystemStdin, SystemStdout, SystemStderr, SystemEnv, SystemFileSystem, SystemTcp }` | Platform and the System handlers that need a process. Requires the host effect Async and the host kind ProcessHost (`[effect.host]`) |
+| `Process` | `layer Process { Platform(), SystemArgs(), SystemStdin(), SystemStdout(), SystemStderr(), SystemEnv(), SystemFileSystem(), SystemTcp() }` | Platform and the System handlers that need a process. Requires the host effect Async and the host kind ProcessHost (`[effect.host]`) |
 
 - The System handlers of this section require the host kind `ProcessHost` (`[effect.host-kind]`).
 
@@ -712,7 +712,7 @@ fn quote(prefix: String) -> () fails InvalidInput | StdinFailure uses { Console,
 import Std.Process.{Process, Stdout}
 
 fn main() {
-  with Process {
+  with Process() {
     stdout <- Stdout
     stdout.print("Hello, ")
     stdout.print_line("alice!")
@@ -863,7 +863,7 @@ import Std.State.{State}
 @test
 fn fetches() {
   server = TestServer(respond: |req, n| Some(Response.new(200, "ok")), sent: [])
-  (res, after) = State.run(server, || with TestHttp { Http.get("https://example.com") })
+  (res, after) = State.run(server, || with TestHttp() { Http.get("https://example.com") })
   assert res.body == "ok"
   assert List.length(after.sent) == 1
 }
@@ -1010,16 +1010,16 @@ The value layer (`[lib.layers]`). Pure functions that build path strings. Only `
 
 | Declaration | Contents | Description |
 |---|---|---|
-| `Platform` | `layer Platform { SystemConsole, SystemClock, SystemRandom, SystemHttp }` | The System handlers that every host has. Requires no host kind. To replace some of them, list the replacements after it, as in `with Platform, TestClock { ... }` |
+| `Platform` | `layer Platform { SystemConsole(), SystemClock(), SystemRandom(), SystemHttp() }` | The System handlers that every host has. Requires no host kind. To replace some of them, list the replacements after it, as in `with Platform(), TestClock() { ... }` |
 
-- The order of the list has no meaning (`[effect.layer]`). SystemClock and SystemHttp require Async, so Async remains in the R of `with Platform { ... }`. In main and test functions, the runtime provides Async.
+- The order of the list has no meaning (`[effect.layer]`). SystemClock and SystemHttp require Async, so Async remains in the R of `with Platform() { ... }`. In main and test functions, the runtime provides Async.
 
 ```emel
 import Std.Platform.{Platform}
 import Std.Console.{Console}
 
 fn main() {
-  with Platform {
+  with Platform() {
     console <- Console
     console.print_line("hi")
   }
@@ -1036,7 +1036,7 @@ import Std.State.{State}
 
 @test
 fn greets() {
-  (_, lines) = State.run([], || with TestConsole { greet(1) })
+  (_, lines) = State.run([], || with TestConsole() { greet(1) })
   assert lines == ["Hello, 1!"]
 }
 
@@ -1045,7 +1045,7 @@ fn waits() {
   start = Instant.from_unix_milliseconds(0)
   (_, end) = State.run(
     start,
-    || with TestClock {
+    || with TestClock() {
       clock <- Clock
       clock.sleep(1000)
     },
