@@ -133,7 +133,7 @@ The combinators are written in plain Emela on top of `Task.Group` and `Deferred`
 
 ```emel
 pub fn race[A, E, R](fs: List[fn() -> A fails E uses { R }]) -> A fails E uses { Async, R } {
-  with first = Deferred, tasks = Group {
+  with first = Deferred(), tasks = Group {
     List.map(fs, |f| tasks.start(|| first.complete(f())))
     first.await()
   }
@@ -226,13 +226,13 @@ pub handler Deferred[A]: Deferred[A]
 ```
 
 ```emel
-with ready = Deferred, tasks = Task.Group {
+with ready = Deferred(), tasks = Task.Group {
   tasks.start(|| serve(ready))
   port = ready.await()
 }
 ```
 
-- `with d = Deferred` makes an empty Deferred, and d is its capability. Its type argument is inferred (`[effect.with]`), or written (`Deferred[Port]`).
+- `with d = Deferred()` makes an empty Deferred, and d is its capability. Its type argument is inferred (`[effect.with]`), or written (`Deferred[Port]()`). Without parentheses, a named item binds the Deferred provided by name (`with d = Deferred[Port]`, `[effect.with]`); until 0.30 it makes an empty Deferred instead, with W4102.
 - `d.complete(value)` stores the value only the first time and returns True. From the second time on, it does nothing and returns False. `d.await()` waits until a value is stored. `d.poll()` is `Some(value)` if a value is stored and `None` otherwise. complete and poll do not suspend.
 - Any number of tasks MAY wait on one Deferred, and when a value is stored, all of them resume. A task waiting on a Deferred that no one fills is interrupted when its group ends.
 - There are three uses: waiting for any one of several things to finish (race), receiving an intermediate value from a task that keeps running (a signal that it is ready to accept), and distributing a stop signal (checked with `poll` at each step, or awaited in `race`).

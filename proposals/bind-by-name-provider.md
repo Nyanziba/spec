@@ -1,0 +1,167 @@
+---
+title: "A named item binds the capability that provides an effect by name"
+authors: [somnicattus]
+status: draft
+issue: emela-lang/spec#19
+touches: [effect.with, effect.use, effect.label, effect.escape, effect.handler, type.rules, dyn.with, module.resolution, task.combinators, task.deferred, glossary.terms, diag.list]
+requires: []
+related: [named-item-not-by-name, capability-identity, effect-alias]
+---
+
+# A named item binds the capability that provides an effect by name
+
+## Summary
+
+- A named item of a with can be written as `x = E`, where E is an effect or a label. It binds x to the capability that provides E by name at the item, under a new identity that this with makes.
+- The item does not open a handler: it runs no init and no release. The identity x ends with this with, as the capability of any other named item does: x cannot leave the with (E4405), although the capability lives longer. One capability can then have several identities.
+- As every named item, it provides nothing by name (`[effect.with]`). It requires E, which an item without a name of the same with can provide, as for the requirements of the other items.
+- It replaces `x = use E` (W4401, a compile error from 0.30) where x is passed as an argument or stored, and the helps of W4401 and E4404 name it.
+- The item `E` without a name stays a compile error (E4202).
+- The built-in handler `Deferred` has the name of its effect and is opened without parentheses (`with d = Deferred`). In 0.29 that form keeps opening a new Deferred, with a warning, and `Deferred()` is accepted. From 0.30 it binds.
+- It lands in a 0.29 patch release, so that W4401 can name it before `use E` written as an expression becomes a compile error in 0.30.
+
+## Motivation
+
+### From 0.30, the handler that provides E by name cannot become a capability
+
+A function that receives E by name (`uses { Logger }`) cannot pass the handler of E to a capability parameter (`log: use Logger`) without `use E` written as an expression.
+
+```emel
+effect Logger {
+  fn info(msg: String) -> ()
+}
+
+fn audit(log: use Logger, msg: String) {
+  log.info("audit: #{msg}")
+}
+
+fn handle(msg: String) uses { Logger } {
+  log <- Logger
+  log.info(msg)
+  audit(use Logger, msg) # W4401; a compile error from 0.30
+}
+```
+
+- `audit(log, msg)` with the effect alias is E4404: an effect alias is not a value (`[effect.use]`).
+- `use E` written as an expression is W4401 in 0.29 and a compile error from 0.30 (`[effect.use]`, `[open.next]`).
+- `capability-identity` names a named item (`with x = H`) as the replacement where x "keeps referring to an outer handler, or is passed or stored", and adds "This cannot be done mechanically." A named item of a handler opens a new handler; it does not refer to the handler that already provides Logger.
+- Taking `log: use Logger` as a parameter of `handle` moves the question to its caller. At the with that opens the handler, the item has to be named to give a capability, and then it provides nothing by name (`named-item-not-by-name`), so the functions that use Logger by name in the same body reach another handler. `named-item-not-by-name` left exactly this case open: a program is "rewritten by removing the name and declaring an effect alias ..., except when x is passed as an argument", and "Adding a form later does not change the meaning of programs written under this proposal."
+
+### The help of W4401 and E4404 has nothing correct to name
+
+- For `handle` above, W4401 gives ``= help: write `x <- Logger`, or a named item `with x = H` ``, and E4404 for `audit(log, msg)` gives ``= help: for a fixed value, use a named item `with x = H` ``. Both send the program to a new handler instead of the one the caller provides (checked with 0.29.2).
+- `[diag.list]` leaves the help out when the body of the with that provides E also uses E by name, but that is decided only when the with is in the same function. In `handle`, the with is in the caller, and the help is given.
+
+## Proposal
+
+### Syntax
+
+- The grammar does not change: `with_item = [ lower_name "=" ] supply [ "by" by_right ]` (`[grammar.expr]`). The supply of a named item can now resolve to an effect or a label.
+- `x = E` where E is an effect, written as in `use E` (with its type arguments, `[effect.decl]`), and `x = L` where L is a label.
+
+```emel
+fn handle(msg: String) uses { Logger } {
+  with log = Logger {
+    log.info(msg)
+    audit(log, msg)
+  }
+}
+```
+
+### Meaning
+
+- `with x = E { body }` binds x to the capability that provides E by name at the item: an item without a name of the same with that provides E, as for the requirements of the items of a with (`[effect.with]`), or else the innermost with outside this with that provides E by name, or, if the same function has no such with, the one passed from the caller.
+- The item makes no handler and no capability. It runs no init and no release. It gives that capability a new identity, x, which begins when the body begins and ends when the with ends. The capability ends with the with that made it.
+- It is a named item: it provides nothing by name, it is never overridden, and it does not satisfy the requirements of the other items of the same with (`[effect.with]`).
+- x keeps referring to that capability even if a with inside the body provides E again by name.
+- For a label L, x refers to the capability that provides L by name, and has the type that a capability of L has: `use L` under `[effect.label]` today, and `use E` of the underlying effect E if `label-no-capability` (#17) makes a label have no capabilities. This proposal does not change the label items `L by P`: whether they can be bound stays as `[effect.label]` (or `label-no-capability`) says.
+
+### Built-in handlers with the name of their effect
+
+- A built-in handler MAY have the name of the effect it implements (`[module.resolution]`). In a named item of a with, the name without parentheses refers to the effect, from 0.30, and the item binds as above. With parentheses (`Deferred()`, `Queue(capacity: 100)`), it refers to the handler and opens a new one. The other places where the name refers to the handler (an item without a name, a layer, the right of `by`) are not changed.
+- `Queue` and `Semaphore` take arguments, so a named item of them without parentheses (`q = Queue[Int]`) is E4104 today and gets the new meaning at once.
+- `Deferred` takes none and is opened without parentheses today (`with d = Deferred`, `with d = Deferred[Int]`, `[task.deferred]`). Until 0.30 that form keeps opening a new Deferred and is warned about (W4102, below), and `Deferred()` is accepted (E4104 today: "handler `Deferred` takes no arguments"). From 0.30 `with d = Deferred[Int]` binds the Deferred that provides `Deferred[Int]` by name. `with d = Deferred` is then an effect written without its type arguments (E4008, `[effect.decl]`).
+
+### Handlers
+
+- In an operation body, `with x = E` binds the capability that `x <- E` reaches there (`[effect.decl]`). An operation that passes that handler to a capability parameter writes it in its body; no field is needed.
+- In an init, x is an identity made by a with inside the init, which a field cannot record (E4405, `[effect.handler]`, which says "a capability made by a with inside the init" and is changed to include an identity): `with log = Logger { Self(log:) }` is an error. A field gets the handler through a parameter of init, bound where the handler is opened (`with log = Logger { with Polite(log:) { ... } }`); the arguments of init are evaluated outside the with of `Polite`, inside that of log.
+- `init-provide` (#36) lets a value provided by `provide` record a capability made by a with of the init that encloses the `provide`. If both are adopted, the same holds for an identity, and `with log = Logger { provide Self(log:) }` is valid.
+
+### Typing rules
+
+- The type of x is `use E`, and its set is the identity x (`capability-identity` tells capabilities apart in types and in R; under this proposal, what it tells apart are identities).
+- Calling an operation through x adds x to R. The with removes x from the R of the body.
+- If the type of the value of the body, the error type that leaves the body, or the R of the with contains x, it is a compile error (E4405), as for a capability made by a with (`[effect.escape]`).
+- The item requires E: in a with of several items, it adds { E } to requires(H), and x to the capabilities of the items (`[type.rules]`).
+- A host effect, a host kind or External cannot be bound (E4402), as it cannot be written in `use E` (`[effect.host]`, `[effect.external]`).
+
+| Expression | Type | E | R |
+|---|---|---|---|
+| `with x = E { e }` | The type of e | Ee | (Re ∖ { x }) ∪ { E } |
+
+### Dynamics
+
+- `[dyn.with]` step 1: the item is ordered with the other items by its requirement E, as an item that opens a handler member is, and takes the capability that provides E by name at that point. It runs no init, and has no release in step 3.
+
+### Terms
+
+- In the terms of #2 (open, bind, serve), `x = E` binds and neither opens nor serves. #2 lists `x = E` and `x = L` as the items that only bind, to be added as items of a with because the body cannot write them as statements (an effect alias is not a value, E4404; `use E` written as an expression is W4401), and keeps them out of layers. A layer cannot have a named item today (`[effect.layer]`), so this proposal changes nothing there.
+- The item follows the principle of #2 that a name written without parentheses refers to a provider that already exists and opens nothing. Until 0.30, `with d = Deferred` is the exception (Built-in handlers).
+- One capability can have several identities. The glossary says of a capability "a handler after its init has run and before its release; each item of a with makes one". `x = E` makes no capability: it gives the capability that provides E by name another identity, which ends with this with. Types and R tell identities apart. `[glossary.terms]` adds identity: an item that opens a handler makes a capability and its first identity, and `x = E` makes another identity of an existing capability. `[effect.escape]` and `[effect.handler]`, which speak of "a capability made by that with", include the identities that the with makes.
+- This proposal keeps the current names, named item and item without a name. #6 proposes bound item, and #2 bound and unbound capability; whichever is adopted renames this item too.
+
+## Diagnostics
+
+- [ ] E4202: no longer given for a named item `x = E`. The item `E` without a name stays E4202.
+- [ ] E4105: no longer given for `x = L`. `x = L by P` is not changed.
+- [ ] E4104: no longer given for `Deferred()`, nor for a named item of `Queue` or `Semaphore` without parentheses, which binds.
+- [ ] E4008: from 0.30, for a named item of a built-in handler that has the name of its effect, without parentheses and type arguments (`with d = Deferred`), the help is ``= help: write `Deferred()` to open a new one``.
+- [ ] E4402: also for a named item `x = E` where E is a host effect, a host kind or External.
+- [ ] W4102 (new, until 0.30): a named item of a built-in handler that has the name of its effect, without parentheses (`with d = Deferred`, `with d = Deferred[Int]`). It tells that the meaning of the item changes in 0.30. The message is `` `d = Deferred` binds the Deferred provided by name from 0.30``, the note is ``= note: until then, it opens a new Deferred``, and the help is ``= help: write `Deferred()` to keep opening a new one``. The language server offers the help as a quick fix. It is a warning of its own, separate from W4101 of `item-parentheses` (#35), whose message announces an error, not a change of meaning.
+- [ ] E4404: the help becomes ``= help: to pass the handler of `Logger`, bind it: `with log = Logger { ... }` ``, given also when the body of a with of the same function uses E by name.
+- [ ] W4401: the third help (for `x = use E` used other than as the receiver of operations) names `with x = Logger { ... }` instead of `with x = H`, and is no longer left out.
+- [ ] The language server offers a quick fix for `x = use E` that encloses the rest of the block in `with x = E { ... }`.
+
+## Compatibility
+
+- Until 0.30, no program changes meaning. The programs that become valid are E4202 (`x = E`), E4105 (`x = L`) and E4104 (`Deferred()`, and `x = Queue[Int]`, `x = Semaphore` without arguments) today.
+- From 0.30, `with d = Deferred[Int]` binds instead of opening, and `with d = Deferred` is E4008, after a minor version of W4102. Its quick fix inserts `()`. In emela-lang/emela (`5a7a850c`), the form is written twice in `std/task.emel`, once in a comment of `std/deferred.emel`, and about 20 times in the tests of `emela-codegen-c`; the specification writes it in `[task.combinators]` and `[task.deferred]`. They are rewritten before 0.30.
+- If `item-parentheses` (#35) is adopted, its W4101 would also apply to `with d = Deferred`. Such an item is reported with W4102 only, not with W4101, so that the warning tells that the meaning changes. From 0.30, a named item of these names without parentheses binds, and is not E4108 of `item-parentheses`.
+- Programs that use `x = use E` to pass or store a handler are rewritten before `use E` becomes a compile error in 0.30: the rest of the block is enclosed in `with x = E { ... }`. Where x does not leave the block, the meaning is kept. Where it leaves, the rewrite is E4405, and the program passes the capability down instead of out: an x that leaves is how the leak in Alternatives happens. In an init, `Self(log: use Logger)` is rewritten to a parameter of init, or to `provide` under `init-provide`.
+- It lands in a 0.29 patch release. Until 0.30 it adds forms and a warning and changes no program, and W4401 needs it to name a replacement before 0.30.
+
+## Implementation
+
+- `emela-types`: resolve the supply of a named item to an effect or a label; make an identity for the item and remove it from the R of the body; add E to the requirements of the item; leave the item out of precedence. Resolve a built-in handler with the name of its effect, in a named item without parentheses, to the effect from 0.30, and warn until then.
+- Lowering: the item takes the evidence of the handler that provides E by name at the item, the same lookup and ordering as `x = E.M(...)` makes for the handler whose member it opens, and makes no handler and no release.
+- The checks of E for `use E` (its type arguments, E4402) are reused.
+- Diagnostics and quick fixes as above.
+
+## Alternatives
+
+- **x as the identity of the name E, as `use E` written as an expression is in 0.29.** x could then leave `with x = E`, up to the with that provides E by name. It leaks without a diagnostic: in R, the capability of the name E cannot be told apart from E used by name, which another with provides again. In 0.29.2 the following compiles with W4401 only, and `k()` calls the handler of `Tagged(tag: "a")` after its release, while the types say that `Tagged(tag: "b")` provides it. This leak is why `use E` written as an expression is removed (`capability-identity`: x "does not say which capability it is"). An identity of its own, which the with removes from R, keeps the principle of `[effect.escape]`.
+
+  ```emel
+  fn make() -> fn() -> () uses { Logger } uses { Logger } {
+    x = use Logger
+    || x.info("late")
+  }
+
+  fn main() {
+    k = with Tagged(tag: "a") { make() }
+    with Tagged(tag: "b") { k() }
+  }
+  ```
+
+- **Keep `x = use E` written as an expression.** It leaks as above. A with item keeps the rule that a name fixed to a handler is introduced only by a with, and ends with it.
+- **Mark the item: `with x = use E`.** The item is told apart from a handler without parentheses by the mark alone, and `Deferred` would need no warning. It brings back `use E` in a new place while `use E` written as an expression is being removed.
+- **Keep `with d = Deferred` opening, and bind the Deferred provided by name with another form.** The three built-in handlers would be the only names whose named item without parentheses does not bind, and only `Deferred` is written that way today.
+- **Let an effect alias be an argument.** `audit(log, msg)` with `log <- Logger` would pass the handler that provides Logger at the call. An effect alias is not a value and puts E in R (`effect-alias`); passing it would give it the meaning of a fixed capability where it is passed and of an alias elsewhere.
+- **`E by x = H` (open a handler, bind it and provide it by name).** It covers a with that opens the handler itself. It does not cover a function that receives E by name from its caller, which is the case here.
+
+## Prior art
+
+## Open questions
+
+## Decision
