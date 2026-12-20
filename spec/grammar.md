@@ -115,7 +115,7 @@ The following restrictions apply outside the grammar.
 - Each parameter of init or of a layer is a lower_name with a type (8.4, 8.5).
 - The type_params of a handler_decl are not allowed on an inner handler (E1213).
 - The type arguments of a supply can be written only when it names a handler with type parameters, or an effect on the right of `by`.
-- A supply that opens a handler, a layer or a handler member has parentheses (`[effect.with]`). A supply without them names a label, or an effect or a label on the right of `by`. Until 0.30, the parentheses MAY be left out where no argument is needed (W4101); from 0.30 it is a compile error (E4108).
+- Whether a supply has parentheses is decided by what it names (`[effect.with]`). A layer, a handler member, a built-in handler and a handler that has an init, fields or a release have them. Any other handler, a label, and an effect on the right of `by` do not (E4104). Until 0.30, required parentheses MAY be left out where no argument is needed (W4101); from 0.30 it is a compile error (E4108).
 - A type_decl without fields is allowed only when it has `@external` (or `@intrinsic` in the bundled sources, 3.5).
 - A handler_decl without a body, and an init without a block, are allowed only in a top-level handler_decl with `@intrinsic` in the bundled sources (a built-in handler, 3.5). Elsewhere the missing `{` is a syntax error (E1101).
 - An enum_decl has at least one variant. Never is the only type with no values.
