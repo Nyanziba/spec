@@ -79,6 +79,7 @@ Parentheses are the call of an init, or stand for what runs in its place. The ru
 
 - The parentheses are accepted, and the forms that lack them are warned about (W4101), from the patch release that implements this proposal. From 0.30 they are errors (E4108).
 - The items to rewrite are layers (`Platform`, `Process`), built-in handlers (`Task.Group`, `Deferred`) and handlers whose init takes no parameters. The System and Test handlers of std stay as they are, except `SystemTcp`, which has an init.
+- The quick fix rewrites one item at a time. Rewriting a whole project is the work of a command (`emela fix`), to be proposed separately, because it serves every deprecated form. This proposal does not depend on it: the forms that lack the parentheses keep compiling until 0.30.
 - No program changes its meaning. A label cannot stand for `Queue`, `Deferred` or `Semaphore` (E4201), so no program that compiles has one of these names on the right of `by` to mean the effect.
 - Adding an init without parameters to a `pub handler` that has none now breaks the programs that open it, which have to add `()`.
 
@@ -102,7 +103,5 @@ The constructors without fields of types, errors and enums (the second axis of s
 Not surveyed. The rule tells apart two uses of a name that only Emela's with has.
 
 ## Open questions
-
-- How are whole projects migrated? The language server fixes one item at a time, and there is no command that applies fixes.
 
 ## Decision
