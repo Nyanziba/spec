@@ -5,7 +5,7 @@ status: draft
 issue:
 touches: [intro.experimental, data.basic, lib.api-rules, api.float, api.std.bytes, target.number]
 requires: []
-related: [float-math]
+related: []
 ---
 
 # IEEE bit patterns of Float, and binary32 and binary64 in Bytes
