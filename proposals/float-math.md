@@ -12,7 +12,7 @@ related: []
 
 ## Summary
 
-Add `Float.sqrt`, `Float.hypot`, `Float.sin`, `Float.cos`, `Float.tan`, `Float.asin`, `Float.acos`, `Float.atan`, `Float.atan2` and the constant `Float.pi`. A result outside the domain of a function is a NaN, not a defect. The names land as the experimental feature `float-math`. A module that does not enable the feature does not find them.
+Add `Float.sqrt`, `Float.hypot`, `Float.sin`, `Float.cos`, `Float.tan`, `Float.asin`, `Float.acos`, `Float.atan`, `Float.atan2` and the constant `Float.PI`. A result outside the domain of a function is a NaN, not a defect. The names land as the experimental feature `float-math`. A module that does not enable the feature does not find them.
 
 ## Motivation
 
@@ -32,16 +32,17 @@ Add `Float.sqrt`, `Float.hypot`, `Float.sin`, `Float.cos`, `Float.tan`, `Float.a
 | `hypot` | `hypot(x: Float, y: Float) -> Float` | The square root of `x*x + y*y`, without overflow of the squares when the result is finite |
 | `sin` / `cos` / `tan` | `(x: Float) -> Float` | The sine, cosine and tangent of `x` radians |
 | `asin` / `acos` / `atan` | `(x: Float) -> Float` | The inverse sine, cosine and tangent, in radians |
-| `atan2` | `atan2(y: Float, x: Float) -> Float` | The angle of the point `(x, y)`, in radians, in `(-pi, pi]` |
-| `pi` | `const pi: Float` | The binary64 value nearest to π |
+| `atan2` | `atan2(y: Float, x: Float) -> Float` | The angle of the point `(x, y)`, in radians, in `(-PI, PI]` |
+| `PI` | `const PI: Float` | The binary64 value nearest to π |
 
-- Arguments are in radians. Conversion to and from degrees is multiplication by `pi / 180.0` and by `180.0 / pi`.
+- Arguments are in radians. Conversion to and from degrees is multiplication by `PI / 180.0` and by `180.0 / PI`.
+- A const name is an uppercase name (`[data.const]`), so the constant is `PI`.
 - `sqrt` is correctly rounded (roundTiesToEven). `sqrt(-0.0)` is `-0.0`. `sqrt` of a negative finite value, and of `-Infinity`, is NaN. `sqrt(+Infinity)` is `+Infinity`. `sqrt` of a NaN is a NaN.
 - `hypot(x, y)` is `+Infinity` if either argument is infinite, even if the other is NaN. Otherwise a NaN argument gives a NaN. `hypot(0.0, 0.0)` is `+0.0`.
 - `sin`, `cos` and `tan` of `±0.0` keep the sign of the argument for `sin` and `tan`, and `cos(±0.0)` is `1.0`. An infinite argument gives a NaN. A NaN argument gives a NaN.
 - `asin` and `acos` of an argument whose magnitude is greater than 1, and of an infinity, are NaN. `asin(±0.0)` is `±0.0`. `acos(1.0)` is `+0.0`.
-- `atan(±0.0)` is `±0.0`. `atan(+Infinity)` is `pi/2`, and `atan(-Infinity)` is `-pi/2`.
-- `atan2` follows the IEEE 754 `atan2` cases for signed zeros, infinities and NaNs. `atan2(+0.0, +0.0)` is `+0.0`, and `atan2(+0.0, -0.0)` is `pi`.
+- `atan(±0.0)` is `±0.0`. `atan(+Infinity)` is `PI/2`, and `atan(-Infinity)` is `-PI/2`.
+- `atan2` follows the IEEE 754 `atan2` cases for signed zeros, infinities and NaNs. `atan2(+0.0, +0.0)` is `+0.0`, and `atan2(+0.0, -0.0)` is `PI`.
 - None of these functions is a defect for any `Float` argument. A result outside the mathematical domain is a NaN, as division of `Float` already gives an infinity or a NaN (`[target.number]`).
 
 ### Same result on every target
@@ -94,7 +95,7 @@ fn yaw(x: Float, y: Float) -> Float {
 
 - Whether `exp`, `log`, `log2`, `log10` and `pow` belong in `float-math` or in a later feature.
 - The greatest error, in units in the last place, that the trigonometric functions may have before `float-math` becomes stable.
-- Whether `Float.pi` should be a `const` or a function `Float.pi()`.
+- Whether `Float.PI` as a const is enough, or a later change should also give a function.
 - Whether open question 44 is decided by this proposal together with `float-bits`, or remains open for further functions of `Float`.
 
 ## Decision

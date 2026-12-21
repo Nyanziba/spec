@@ -255,13 +255,13 @@ A conversion to Int is a defect if the result is outside the range of Int or the
 | `compare` | `compare(a: Float, b: Float) -> Ordering` | Emela | NaN is greater than any other value; two NaNs are Equal, and ±0.0 are Equal to each other |
 | `min` / `max` | `(a: Float, b: Float) -> Float` | Emela | Chooses according to compare. The first argument if Equal. If one is NaN, min returns the other and max returns NaN |
 | `abs` | `abs(x: Float) -> Float` | Emela | Absolute value. -0.0 becomes +0.0, and NaN stays as is |
-| `pi` | Experimental (`float-math`). `const pi: Float` | Emela | The binary64 value nearest to π |
+| `PI` | Experimental (`float-math`). `const PI: Float` | Emela | The binary64 value nearest to π |
 | `sqrt` | Experimental (`float-math`). `sqrt(x: Float) -> Float` | intrinsic | The correctly rounded square root. A negative argument other than `-0.0` is NaN. `sqrt(-0.0)` is `-0.0` |
 | `hypot` | Experimental (`float-math`). `hypot(x: Float, y: Float) -> Float` | Emela | The square root of `x*x + y*y`. An infinite argument gives `+Infinity`, even if the other is NaN |
 | `sin` / `cos` / `tan` | Experimental (`float-math`). `(x: Float) -> Float` | Emela | The sine, cosine and tangent of `x` radians. An infinite argument is NaN |
 | `asin` / `acos` | Experimental (`float-math`). `(x: Float) -> Float` | Emela | The inverse sine and cosine, in radians. An argument whose magnitude is greater than 1 is NaN |
-| `atan` | Experimental (`float-math`). `atan(x: Float) -> Float` | Emela | The inverse tangent, in radians. `atan(+Infinity)` is `pi/2` |
-| `atan2` | Experimental (`float-math`). `atan2(y: Float, x: Float) -> Float` | Emela | The angle of the point `(x, y)`, in radians, in the range greater than `-pi` and at most `pi` |
+| `atan` | Experimental (`float-math`). `atan(x: Float) -> Float` | Emela | The inverse tangent, in radians. `atan(+Infinity)` is `PI/2` |
+| `atan2` | Experimental (`float-math`). `atan2(y: Float, x: Float) -> Float` | Emela | The angle of the point `(x, y)`, in radians, in the range greater than `-PI` and at most `PI` |
 
 - `floor`, `ceil`, `round`, and `truncate` are a defect if the rounded result is outside the range of Int, or if the value is NaN or ±Infinity. They neither wrap around nor saturate.
 - Experimental (`float-math`). None of `sqrt`, `hypot` and the trigonometric functions is a defect for any `Float` argument. A NaN argument gives a NaN, except that `hypot` of an infinity is `+Infinity`. `sin` and `tan` keep the sign of a zero argument, and `cos` of either zero is `1.0`. `asin` of a signed zero keeps the sign, and `acos(1.0)` is `+0.0`. `atan` of a signed zero keeps the sign. `atan2` follows the IEEE 754 cases for signed zeros and infinities.
