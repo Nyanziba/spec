@@ -304,7 +304,7 @@ fn build[K, V](pairs: List[(K, V)], count: Int) -> (Map[K, V], List[(K, V)]) {
 ```emel
 fn send_with_policy(sem: use Semaphore, url: String, payload: String) -> Response
   fails InvalidUrl | ConnectionFailed | ResponseNotText | TimedOut
-  uses { Clock, Async, Log, Http, sem } {
+  uses { Clock, Async, Log, Http } {
   do Task.timeout(5000) ||
   do with_retry(3) |attempt|
   do with_span("attempt #{attempt}") || {
@@ -318,7 +318,7 @@ fn send_with_policy(sem: use Semaphore, url: String, payload: String) -> Respons
 
 - Experimental (`block-decorator`). A `do` expression is written `do callee lambda_params body`, where `callee` is a `postfix` expression, `lambda_params` is `||` or `|params|`, and `body` is another `do` expression or a `block` (`[grammar.expr]`). A line break MUST NOT precede `lambda_params`, and zero or more `NL` tokens (including blank lines and comment-only lines) are consumed between `lambda_params` and `body`. As a `primary`, its closing `}` ends the entire `do` chain, so any following postfix or binary operator, `|>`, `match` or `escape` attaches to the outermost result.
 - Experimental (`block-decorator`). A `do` expression desugars right-associatively into nested calls whose trailing anonymous function fills the last positional argument. For `do d |p| e` (where `|p|` is `||` or `|params|` and `e` is the desugared `body`):
-  - When `d` is a call expression `callee(a1, ..., an)` (not enclosed in parentheses), `do d |p| e` is the same as `callee(a1, ..., an, |p| e)` (including `callee()` as `callee(|p| e)`).
+  - When `d` is a call expression `f(a1, ..., an)` (not enclosed in parentheses), `do d |p| e` is the same as `f(a1, ..., an, |p| e)` (including `f()` as `f(|p| e)`).
   - Otherwise, `do d |p| e` is the same as `d(|p| e)`.
 
 | Written | Same as |
@@ -331,7 +331,7 @@ fn send_with_policy(sem: use Semaphore, url: String, payload: String) -> Respons
 | `do (make_retry(3)) \|\| { work() }` | `(make_retry(3))(\|\| { work() })` |
 
 - Experimental (`block-decorator`). When `d` is a field or method access `x.m`, `d(|p| e)` is the call `x.m(|p| e)` (so method lookup applies as in an ordinary method call, rather than evaluating `x.m` as a value first). To call a factory that returns a wrapper, enclose the call in parentheses (`do (make_retry(3)) || { work() }`) or apply empty parentheses to its result (`do get_wrapper()() || { work() }`).
-- Experimental (`block-decorator`). When `d` is a call expression `callee(a1, ..., an)` (not enclosed in parentheses), the trailing anonymous function is appended as its last positional argument, so a named argument in `a1, ..., an` is a compile error (E1107, at the named argument) and `..expr` in `a1, ..., an` is a compile error (E1104, at `..expr`). Calls inside `a1, ..., an` or inside a parenthesized callee (`do (make_retry(max: 3)) || { work() }`) are ordinary calls and MAY use named arguments as usual.
+- Experimental (`block-decorator`). When `d` is a call expression `f(a1, ..., an)` (not enclosed in parentheses), the trailing anonymous function is appended as its last positional argument, so a named argument in `a1, ..., an` is a compile error (E1107, at the named argument) and `..expr` in `a1, ..., an` is a compile error (E1104, at `..expr`). Calls inside `a1, ..., an` or inside a parenthesized callee (`do (make_retry(max: 3)) || { work() }`) are ordinary calls and MAY use named arguments as usual.
 - Experimental (`block-decorator`). On the right side of `|>` (`[fn.pipe]`), a `do` expression is not a call expression in the source grammar, so `x |> do f(a) || { ... }` is `(do f(a) || { ... })(x)`.
 - Experimental (`block-decorator`). The rewrite gives the following rules; no rule is added to `[fn.args]` or `[type.rules]`.
   - Evaluation order (`[dyn.order]`): each desugared call evaluates its callee and explicit arguments from left to right before calling. An outer `do`'s callee and arguments run once before the outer call; an inner `do` lives inside the outer anonymous function and evaluates its callee and arguments 0, 1 or many times, whenever the outer call invokes its callback.

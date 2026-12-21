@@ -25,7 +25,7 @@ A single wrapper hugs cleanly (`[fmt.wrap]`), and handler-based lifecycles such 
 ```emel
 fn send_with_policy(sem: use Semaphore, url: String, payload: String) -> Response
   fails InvalidUrl | ConnectionFailed | ResponseNotText | TimedOut
-  uses { Clock, Async, Log, Http, sem } {
+  uses { Clock, Async, Log, Http } {
   Task.timeout(5000, || {
     with_retry(3, |attempt| {
       with_span("attempt #{attempt}", || {
@@ -39,12 +39,12 @@ fn send_with_policy(sem: use Semaphore, url: String, payload: String) -> Respons
 }
 ```
 
-With `do`, the same wrappers stack flatly in outside-to-inside order without extra `})` lines, every closure boundary remains explicit via `||` or `|params|`, the single `{ ... }` block closes the chain so postfix `|>` attaches directly after `}`, and adding, removing, or reordering a wrapper changes only its `do` line without re-indenting the body:
+With `do`, the same wrappers stack flatly in outside-to-inside order without extra `})` lines, every closure boundary remains explicit via `||` or `|params|`, the single `{ ... }` block closes the chain so postfix `|>` attaches directly after `}`, and, in statement position, adding, removing, or reordering a wrapper changes only its `do` line without re-indenting the body (on the right of `=`, adding a second layer re-indents the body once; see Alternatives):
 
 ```emel
 fn send_with_policy(sem: use Semaphore, url: String, payload: String) -> Response
   fails InvalidUrl | ConnectionFailed | ResponseNotText | TimedOut
-  uses { Clock, Async, Log, Http, sem } {
+  uses { Clock, Async, Log, Http } {
   do Task.timeout(5000) ||
   do with_retry(3) |attempt|
   do with_span("attempt #{attempt}") || {
@@ -170,7 +170,7 @@ A `do_expr` is purely syntactic sugar that desugars right-associatively into nes
 
 For `do d |p| e` (where `|p|` is `||` or `|params|` and `e` is the desugared `do_body`):
 
-- When `d` is a call expression `callee(a1, ..., an)` (not enclosed in parentheses), `do d |p| e` is the same as `callee(a1, ..., an, |p| e)` (including `callee()` → `callee(|p| e)`).
+- When `d` is a call expression `f(a1, ..., an)` (not enclosed in parentheses), `do d |p| e` is the same as `f(a1, ..., an, |p| e)` (including `f()` → `f(|p| e)`).
 - Otherwise, `do d |p| e` is the same as `d(|p| e)`.
 
 For a chain `do d_1 |p_1| ... do d_k |p_k| { B }`, the innermost `do_expr` desugars first and each outer `do_expr` wraps the result.
@@ -205,12 +205,12 @@ In `[fmt.block]`, when `block-decorator` is enabled:
 
 ## Diagnostics
 
-- E1109: in a module that does not enable `block-decorator`, a `do` expression written there is E1109 at `do`, with ``= note: experimental feature `block-decorator` `` and ``= help: enable it with `block-decorator = true` in the `[experimental]` of `Pome.toml`, or with `--experimental-block-decorator` `` (matching `option-error-operators` and `ensure` in `[diag.list]`). Writing `do` as an identifier (e.g., `fn do()`, `do = 1`) remains an ordinary syntax error (E1101 / E1102) without the feature note.
+- E1102: in a module that does not enable `block-decorator`, a `do` expression written there is E1102 (`expected expression`) at `do`, with ``= note: experimental feature `block-decorator` `` and ``= help: enable it with `block-decorator = true` in the `[experimental]` of `Pome.toml`, or with `--experimental-block-decorator` ``. Without the feature, `do` is a reserved word of `[kw.future]`, so the grammar without the feature stops at `do`, where it expects an expression. No other syntax error is reported for the rest of the `do` expression. Writing `do` as an identifier (e.g., `fn do()`, `do = 1`) remains an ordinary syntax error (E1101 / E1102) without the feature note.
 - E1102: a missing `postfix` callee after `do` is E1102 (`expected expression`).
 - E1101: a `do` expression missing `lambda_params` (`||` or `|...|`), breaking across a line before `lambda_params`, or missing `do_body` (`do` or `{`).
 - E1107: a named argument written in the outermost argument list of a `do` call (`do State.run(initial: 0) || { work() }`), at the named argument, because the trailing anonymous function is appended as a positional argument.
 - E1104: `..expr` written in the outermost argument list of a `do` call, at `..expr`, because the trailing anonymous function follows `..`.
-- Per `[intro.experimental]`, diagnostics produced specifically by `block-decorator` (E1109 when disabled, and E1101 / E1104 / E1107 on a `do` expression when enabled—not E1101 / E1102 for `do` written as an identifier) carry ``= note: experimental feature `block-decorator` ``. Other diagnostics (E3001, E3101, E3111, E3201, E4301, E4405) report through the desugared calls on the corresponding `do` header or body span.
+- Per `[intro.experimental]`, diagnostics produced specifically by `block-decorator` (E1102 at `do` when disabled, and E1101 / E1104 / E1107 on a `do` expression when enabled—not E1101 / E1102 for `do` written as an identifier) carry ``= note: experimental feature `block-decorator` ``. Other diagnostics (E3001, E3101, E3111, E3201, E4301, E4405) report through the desugared calls on the corresponding `do` header or body span.
 
 ## Compatibility
 
@@ -220,12 +220,12 @@ Fully non-breaking, both with and without the feature. `do` is already hard-rese
 
 - `emela-driver`:
   - register `block-decorator` in `crates/emela-driver/src/project/experimental.rs`;
-  - in `frontend.rs`, attach ``= note: experimental feature `block-decorator` `` to `do_expr`-specific syntax diagnostics (E1101 / E1104 / E1107, since `emela_syntax::Diagnostic` carries no `note` field) when the feature is enabled, and suppress `do`-specific E1104 / E1107 when disabled so only E1109 is reported;
+  - in `frontend.rs`, attach ``= note: experimental feature `block-decorator` `` to `do_expr`-specific syntax diagnostics (E1101 / E1104 / E1107, since `emela_syntax::Diagnostic` carries no `note` field) when the feature is enabled, and suppress `do`-specific E1104 / E1107 when disabled so only E1102 at `do` is reported;
   - update `ide/signature.rs` (`call_at` so a `do`-lowered `Call` whose span ends at `}` does not trigger unclosed-parenthesis signature help inside `do_body`, and `is_piped` to use the shared pipe-target predicate);
   - update `ide/hints.rs` (`call_effects` so stacked `do` calls do not pile multiple effect hints onto the same closing `}`);
   - add `DO_KW` to keyword highlighting in `command/doc/html.rs`.
-- `emela-syntax`: lex `do` unconditionally as `DO_KW` and parse `do_expr` as a `primary` (keeping `emela-syntax` and `emela-fmt` feature-agnostic as for `option-error-operators`, since `do` is already hard-reserved in `[kw.future]`). When `postfix` fails right after `do` (as in `do = 1` or `x = do`), recover as `ERROR` rather than `DO_EXPR` so neither E1111 nor disabled-feature E1109 fires. Forbid a line break before `lambda_params` (`!p.at_line_start()`), consume `{ NL }` before `do_body` with lookahead so a missing `do_body` reports E1101 at the header end rather than on a following statement, and check the outermost `ARG_LIST` of a call callee for named arguments / `..expr` to report E1107 / E1104.
-- `emela-resolve`: check `has_feature(self.module, BLOCK_DECORATOR)` when lowering a `DO_EXPR` that has `lambda_params` and emit E1109 at `do` with the feature note and help when disabled; lower `do_expr` right-associatively into nested `ExprKind::Call` nodes (inspecting the CST callee so `PAREN_EXPR` is called directly rather than injected into), marking lowered `do` calls behind a shared HIR predicate (e.g., `is_pipe_target_call`) so pipe-handling passes—including loop tail-position checking in `resolve/lower/loops.rs`—do not treat them as source call expressions.
+- `emela-syntax`: lex `do` unconditionally as `DO_KW` and parse `do_expr` as a `primary` (keeping `emela-syntax` and `emela-fmt` feature-agnostic as for `option-error-operators`, since `do` is already hard-reserved in `[kw.future]`). When `postfix` fails right after `do` (as in `do = 1` or `x = do`), recover as `ERROR` rather than `DO_EXPR` so neither E1111 nor the disabled-feature E1102 at `do` fires. Forbid a line break before `lambda_params` (`!p.at_line_start()`), consume `{ NL }` before `do_body` with lookahead so a missing `do_body` reports E1101 at the header end rather than on a following statement, and check the outermost `ARG_LIST` of a call callee for named arguments / `..expr` to report E1107 / E1104.
+- `emela-resolve`: check `has_feature(self.module, BLOCK_DECORATOR)` when lowering a `DO_EXPR` that has `lambda_params` and emit E1102 at `do` with the feature note and help when disabled; lower `do_expr` right-associatively into nested `ExprKind::Call` nodes (inspecting the CST callee so `PAREN_EXPR` is called directly rather than injected into), marking lowered `do` calls behind a shared HIR predicate (e.g., `is_pipe_target_call`) so pipe-handling passes—including loop tail-position checking in `resolve/lower/loops.rs`—do not treat them as source call expressions.
 - `emela-types`: use the shared pipe-target predicate on the right-hand side of `BinaryOp::Pipe` in all five pipe-handling sites (`body.rs::infer_pipe`, `body/effects.rs`, `body/errors.rs`, `body/suspend.rs`, `body/operators.rs`). No changes to `assign_args` or type inference rules.
 - `emela-core`: use the same pipe-target predicate in `lower/expr.rs` so `x |> do f || { ... }` lowers as `(do f || { ... })(x)` rather than injecting `x` into `f`.
 - `emela-fmt`: add the `[fmt.block]` formatting rule for `do_expr`. Because `[cmd.fmt]` does not read `[experimental]`, `emela-fmt` formats syntactically valid `do` expressions unconditionally, matching `option-error-operators`.
