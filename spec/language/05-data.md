@@ -27,7 +27,7 @@ There is no index access syntax (`xs[0]`). An element is taken with a function s
 | `()` | Unit. Its only value is `()` |
 | `Never` | A type with no values. The type of `fail` and `panic` |
 
-- Experimental (`float-math`). In a module whose Pome does not enable the feature, the names that the feature declares are not found: `sqrt`, `hypot`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2` and `pi` of `Float` (`[api.float]`). Only the names are hidden.
+- Experimental (`float-math`). In a module whose Pome does not enable the feature, the names that the feature declares are not found: `sqrt`, `hypot`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2` and `PI` of `Float` (`[api.float]`). Only the names are hidden.
 
 ## 5.3 type `[data.type]`
 
