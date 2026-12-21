@@ -2,7 +2,7 @@
 title: Square root, hypotenuse and trigonometric functions of Float
 authors: [Nyanziba]
 status: draft
-issue:
+issue: emela-lang/spec#42
 touches: [intro.experimental, data.basic, api.float, target.number]
 requires: []
 related: []
