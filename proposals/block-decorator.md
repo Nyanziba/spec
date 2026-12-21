@@ -20,7 +20,7 @@ A prefix `do` expression `do callee lambda_params body` desugars right-associati
 
 Because Emela has error polymorphism (`fails E`), effect polymorphism (`uses { R }`), and quantified capability parameters (`fn(use C) -> A`), control-flow and scoping wrappers—such as `Task.timeout`, `Exit.attempt`, `Dynamic.attempt`, `State.run`, retry loops, and tracing spans—are ordinary higher-order functions.
 
-A single wrapper hugs cleanly (`[fmt.wrap]`), and handler-based lifecycles such as `sem.Permits` or `Task.Group` flatten inside `with` (`[effect.with]`). Existing call sites in `std`, `examples`, and `tests` are mostly single-layer, while multi-layer stacks arise when combining policy wrappers (below, where `with_retry` and `with_span` are helper functions and `Log` is a user effect) or combining several `State.run`-backed `Test*` handlers (`TestClock`, `TestHttp`, `TestConsole`) with `Exit.attempt` or `Task.timeout` in tests. Stacking those higher-order wrappers adds an indentation level and a closing `})` line per layer, and adding, removing, or reordering a wrapper re-indents the entire body and shifts its closing delimiters:
+A single wrapper hugs cleanly (`[fmt.wrap]`), and handler-based lifecycles such as `sem.Permits` or `Task.Group` flatten inside `with` (`[effect.with]`). Multi-layer stacks arise when application code combines policy wrappers that `std` does not provide (below, where `with_retry` and `with_span` are helper functions and `Log` is a user effect), or when tests combine `State.run`-backed `Test*` handlers (`TestClock`, `TestHttp`, `TestConsole`) with `Exit.attempt` or `Task.timeout`. Stacking those higher-order wrappers adds an indentation level and a closing `})` line per layer, and adding, removing, or reordering a wrapper re-indents the entire body and shifts its closing delimiters:
 
 ```emel
 fn send_with_policy(sem: use Semaphore, url: String, payload: String) -> Response
@@ -55,6 +55,16 @@ fn send_with_policy(sem: use Semaphore, url: String, payload: String) -> Respons
     |> Option.or_fail(TimedOut)
 }
 ```
+
+### How often wrappers stack today
+
+The repository emela-lang/emela at `c6ac1a9` (432 `.emel` files in `std`, examples and tests) has few such stacks. Counted by the indentation of lines that open an anonymous function, so the numbers are approximate:
+
+- 218 calls end a line by opening a multi-line anonymous function as their last argument. 204 of them do not directly contain another such call.
+- Of the other 14, 10 are test programs of the C backend (`crates/emela-codegen-c/tests/programs`) that open a `with` between the wrappers (`Exit.attempt` → `with tasks = Task.Group` → `tasks.start`). A `do` chain cannot continue through a `with` (`do_body` is a `do_expr` or a `block`), so `do` removes no layer there, except in `task_unwinding.emel`, where `tasks.start` directly contains `Exit.attempt`. The remaining 4 nest collection functions (`map`) or bind the inner result (`(value, last) = State.run(...)`).
+- 8 lines of one test program (`task_semaphore.emel`) nest two wrappers on one line (`tasks.start(|| Semaphore.with_permit(s, || ...))`), where a `do` chain would take two lines.
+
+The motivation therefore rests on application code that the repository does not contain, which is what the experimental phase is to measure (see Evaluation as an experimental feature).
 
 ### Three shapes of composition
 
@@ -203,6 +213,17 @@ In `[fmt.block]`, when `block-decorator` is enabled:
 - A stacked `do` chain always places each `do` header on its own line, with the `{` of the final `block` attached to the last `do` header after one space (or on the next line if that header ends with a trailing comment). The final `block` follows the first item of `[fmt.block]` (staying on one line if written on one line and fitting in the width, and multiline otherwise).
 - In a stacked `do` chain, when the first `do` does not start at the beginning of a line (such as after `=`, `->`, `assert`, or `fail`), subsequent `do` headers and the final `block` (including its closing `}`) are indented one level relative to the line's indentation. Trailing `|>`, `match`, and `escape` follow `[fmt.wrap]`. Long callees break inside their parentheses with `lambda_params` kept on the `)` line.
 
+### Evaluation as an experimental feature
+
+A later proposal makes `block-decorator` stable or removes it (`[intro.experimental]`). That proposal reports:
+
+- where `do` chains of two or more wrappers appear in Pomes that enable the feature (`std`, examples, tests and application code), and whether each replaced nested calls, rebinding or a helper function;
+- misreadings found in review or issues: a postfix operator, `|>`, `match` or `escape` read as attached to an inner layer, and closure boundaries overlooked (capability capture under `[effect.escape]`, E3111 under `[fn.loop]`, repeated evaluation of inner arguments);
+- how often `do` is used on collection functions (`do List.map(xs) |x| { ... }`, `do users.each |u| { ... }`) rather than on wrappers;
+- whether the formatter (`[fmt.block]`) and editor support are complete.
+
+If chains of two or more wrappers stay rare, or the misreadings above recur, that is a reason to remove the feature.
+
 ## Diagnostics
 
 - E1102: in a module that does not enable `block-decorator`, a `do` expression written there is E1102 (`expected expression`) at `do`, with ``= note: experimental feature `block-decorator` `` and ``= help: enable it with `block-decorator = true` in the `[experimental]` of `Pome.toml`, or with `--experimental-block-decorator` ``. Without the feature, `do` is a reserved word of `[kw.future]`, so the grammar without the feature stops at `do`, where it expects an expression. No other syntax error is reported for the rest of the `do` expression. Writing `do` as an identifier (e.g., `fn do()`, `do = 1`) remains an ordinary syntax error (E1101 / E1102) without the feature note.
@@ -248,7 +269,7 @@ The following ergonomics are intentionally omitted from this proposal to keep `b
 Keeping the current language—direct calls with `[fmt.wrap]`, `with` for effect and resource lifecycles, and explicit rebinding or `|>` for inside-out flattening—avoids four real tensions with `[intro.pillars]`:
 
 1. **Narrow syntactic gain with flat-looking closure creation**: Unlike `[fn.pipe]` (`|>`), which reverses right-to-left nested calls (`f3(f2(f1(x)))`) into left-to-right flow with zero closures, nested HOF calls (`f1(|| { f2(|| { ... }) })`) already read top-to-bottom. With `lambda_params` mandatory, `do` replaces indentation and a closing `})` per layer with a leading `do` per line while still creating one closure per layer and visually flattening the nesting that governs capability capture (`[effect.escape]`), tail position (`[fn.loop]`), and repeated evaluation of inner arguments.
-2. **Intermediate unwrapping between layer-3 wrappers**: Type-transforming wrappers (`Option[A]`, `Exit[A, E]`, `(A, S)`) often need intermediate transformations (such as `|> Option.or_fail(TimedOut)` between `Task.timeout` and `with_retry`), breaking a chain back into `{ ... }`. Most call sites in `std`, `examples`, and `tests` are single-layer, where `[fmt.wrap]` hugging already avoids extra nesting.
+2. **Intermediate unwrapping between layer-3 wrappers**: Type-transforming wrappers (`Option[A]`, `Exit[A, E]`, `(A, S)`) often need intermediate transformations (such as `|> Option.or_fail(TimedOut)` between `Task.timeout` and `with_retry`), breaking a chain back into `{ ... }`. Most call sites in `std`, examples and tests are single-layer (How often wrappers stack today), where `[fmt.wrap]` hugging already avoids extra nesting.
 3. **Style proliferation across callback-last functions**: Leaving `do` open to any callback-last callee adds another way to write collection calls (`do List.map(xs) |x| { ... }`, `do users.each |u| { ... }`) alongside direct calls, method calls, and `|>`, pushing against Emela's single-canonical-style discipline.
 4. **Binding-RHS alignment and empty-parens asymmetry**: Value-returning wrappers (`State.run`, `Task.timeout`, `Exit.attempt`) commonly appear on the right of `=`. Because `[lex.continuation]` does not break after `=`, a stacked binding misaligns the first `do` and indents subsequent lines (so adding a second `do` layer to a single-layer binding re-indents the body and closing `}` by one level), and `do get_wrapper() || { ... }` vs. `do (get_wrapper()) || { ... }` shares `[fn.pipe]`'s empty-parentheses asymmetry (`x |> f()`).
 
@@ -272,12 +293,16 @@ Extending `with` to accept arbitrary single-shot non-effectful decorators avoids
 - **Rest-of-block continuation desugaring**: Removes closing braces, but hides scope ends, complicates mid-block bindings such as `(res, s) = State.run(...)`, and breaks explicit brace-delimited scoping.
 - **Callback-first desugaring (`f(|| body, a)`)**: Breaks `[type.rules]` parameter-order argument checking (causing E3005 inside `body`), fails on capability arguments, breaks `std`, and degrades direct-call hugging.
 - **Lower (`expr`-level) precedence**: Forces extra parentheses or braces around `do Exit.attempt || { ... } match { ... }` and `do Task.timeout(5000) || { ... } |> Option.or_fail(TimedOut)`.
+- **Another keyword** (`wrap`, `around`, `using`, `via`): A word that is not reserved breaks programs that use it as an identifier, and needs a period of W1001 before it is reserved (`[kw.future]`), as `ensure` and `instead` do. `do` is already hard-reserved, so the feature breaks nothing. Of the other words in `[kw.future]`, `try` reads as error handling and `defer` as postponed cleanup. `with` is taken by `[effect.with]`.
+- **Another feature name** (`do-expression`, `trailing-callback`): `block-decorator` is kept because it names the use: each `do` header decorates the block that closes the chain with one wrapper. The feature is an expression, not an attribute on a declaration (`[kw.annotation]`).
 
 ## Prior art
 
 - **Declaration-level stacked decorators** (Python `@decorator`): stacks prefixes above a `def` or `class` (`name = expr(name)`). Emela's `do` operates on expressions, injects the body as the last positional argument rather than calling a wrapper factory, requires explicit `||`/`|params|`, and keeps a brace-delimited body.
 - **Rest-of-block callback desugaring** (Gleam `use`, Koka `with`): desugars the remainder of the enclosing block into the last callback parameter without adding typing rules. Emela keeps explicit brace-delimited scopes (`do_body = do_expr | block`) and explicit closure parameters.
 - **Trailing closure syntax** (Swift, Kotlin): places a `{ ... }` block after a call as its last argument. This cleans up a single call, whereas prefix `do` chains flatten stacked wrappers without increasing indentation.
+- **Trailing block arguments** (Ruby `f(a) do |x| ... end`): passes a block written after the arguments, with its parameters after `do`, as the last argument of the call. Each call takes its own block and its own `end`, so stacked wrappers still nest. Emela's `do` comes before the callee, and a chain shares the one `block` that closes it.
+- **Monadic `do` notation** (Haskell, Lean): `do` sequences statements in a monad. Emela's `do` sequences nothing; it builds one call whose last argument is an anonymous function. A reader who knows `do` notation may expect sequencing, and the mandatory `lambda_params` keep the anonymous function visible.
 
 ## Open questions
 
