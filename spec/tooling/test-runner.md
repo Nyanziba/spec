@@ -121,6 +121,16 @@ test result: FAILED. 1 passed; 1 failed; 0 filtered out
 - A location is shown as `<path>:<line>:<column>`. The path is relative to the project directory, and in single-file mode to the directory that contains the file. For an assert in a dependency Pome, the path is the path of its source file, not of the build output.
 - The location is shown only by the test runner. A defect that reaches `main` is displayed as in `[error.defect]`, without a location. Lines and columns are counted from 1, as in diagnostics (`[diag]`).
 
+## Result lines `[cmd.test.events]`
+
+A program written by `emela compiler emit --tests` (`[cmd.compiler]`) writes its results to standard output, one per line, on every target.
+
+- A result line starts with the `event_prefix` of the answer, and the rest of it is one JSON object. Every other line is what the tests wrote.
+- When a test ends, the program writes `{"event":"result","name":<name>,"outcome":<outcome>}`. `outcome` is `ok`, `defect`, `error` or `interrupted` (`[cmd.test.outcome]`). For a `defect` and an `error`, `message` is the text after `defect: ` or `error: ` in the details of the failure. `location` is present when the failure has a location, in the form of `[cmd.test.outcome]`.
+- After the last test, the program writes `{"event":"done"}`. If the program ends without it, the first of the selected tests that has no result is the one that was running (an early exit).
+- The exit code of a program that reaches `done` is 0, whether or not a test failed.
+- Keys MAY be added to the objects. Any other change to them raises `api` (`[cmd.compiler]`).
+
 ## Exit code `[cmd.test.exit]`
 
 - 1 if there is at least one failure, and 0 otherwise. It is 0 even with zero tests.
