@@ -644,7 +644,7 @@ The platform layer and the test layer (`[lib.layers]`). What the process has exa
 | `exit_code_to_int` | `exit_code_to_int(code: ExitCode) -> Int` | The number of the exit code. Implemented in Emela |
 | `EXIT_SUCCESS` | `const EXIT_SUCCESS: ExitCode` | `exit_code(0)` |
 | `EXIT_FAILURE` | `const EXIT_FAILURE: ExitCode` | `exit_code(1)` |
-| `Process` | `layer Process { Platform, SystemArgs, SystemStdin, SystemStdout, SystemStderr, SystemEnv, SystemFileSystem, SystemTcp }` | Platform and the System handlers that need a process. Requires the host effect Async and the host kind ProcessHost (`[effect.host]`) |
+| `Process` | `layer Process { Platform, SystemArgs, SystemStdin, SystemStdout, SystemStderr, SystemEnv, SystemFileSystem, SystemTcpConnect, SystemTcpStream, SystemTcpListen, SystemUdp }` | Platform and the System handlers that need a process. Requires the host effect Async and the host kind ProcessHost (`[effect.host]`) |
 
 - The System handlers of this section require the host kind `ProcessHost` (`[effect.host-kind]`).
 
@@ -903,51 +903,113 @@ impl (`[trait.derive]`): Response has `derive Eq, Show`, and UnexpectedStatus ha
 
 ### Std.Tcp (`std/tcp.emel`, `std/tcp.mjs`, `std/tcp.c`) `[api.std.tcp]`
 
-The platform layer (`[lib.layers]`). A TCP client: it opens connections, reads and writes bytes on them, and upgrades them to TLS.
+The platform layer (`[lib.layers]`). TCP as three effects: dialing (`TcpConnect`), connection I/O and client TLS upgrade (`TcpStream`), and listening (`TcpListen`).
 
 | Declaration | Contents | Description |
 |---|---|---|
 | `Connection` | `opaque type Connection` | An open connection, or one that was closed |
+| `Listener` | `opaque type Listener` | A listening socket, or one that was closed |
 | `HostNotFound` | `error HostNotFound(host: String)` | The name could not be resolved |
 | `ConnectionRefused` | `error ConnectionRefused(host: String, port: Int)` | Nothing accepted the connection |
-| `ConnectionClosed` | `error ConnectionClosed` | The connection was closed by `close`, by the release of the handler, or by the peer resetting it, or the peer finished sending before `read_exact` got its bytes |
+| `ConnectionClosed` | `error ConnectionClosed` | The connection was closed by `close`, by the release of the stream handler, or by the peer resetting it, or the peer finished sending before `read_exact` got its bytes |
+| `AddressInUse` | `error AddressInUse(host: String, port: Int)` | `listen` could not bind because the address is already in use |
 | `TlsFailure` | `error TlsFailure(message: String)` | The TLS handshake failed, including a certificate that could not be verified. The reason is in `message` |
 | `TcpFailure` | `error TcpFailure(message: String)` | Any other failure of the host. The reason is in `message` |
 | `Roots` | `enum Roots { SystemRoots, Pem(text: String) }` | The certificates trusted as roots |
 | `Verify` | `enum Verify { Full(roots: Roots), ChainOnly(roots: Roots), NoVerification }` | How much of the peer's certificate `upgrade_tls` checks |
 | `VERIFY_FULL` | `const VERIFY_FULL = Full(roots: SystemRoots)` | The usual check |
-| `Tcp` | `effect Tcp` | `connect`, `read`, `write`, `upgrade_tls` and `close`, below |
-| `read_exact` | `fn read_exact(conn: Connection, n: Int) -> Bytes fails ConnectionClosed \| TcpFailure uses { Tcp }` | Exactly `n` bytes, below |
-| `SystemTcp` | `handler SystemTcp: Tcp` | `node:net` and `node:tls` on JS, POSIX sockets on native, `wasi:sockets@0.3.0` on WASM. Requires Async and ProcessHost. Bundled in `Process` (`[api.std.process]`) |
+| `TcpConnect` | `effect TcpConnect` | `connect`, below |
+| `TcpStream` | `effect TcpStream` | `read`, `write`, `upgrade_tls` and `close` on a `Connection`, below |
+| `TcpListen` | `effect TcpListen` | `listen`, `accept` and `close` on a `Listener`, below |
+| `read_exact` | `fn read_exact(conn: Connection, n: Int) -> Bytes fails ConnectionClosed \| TcpFailure uses { TcpStream }` | Exactly `n` bytes, below |
+| `SystemTcpConnect` | `handler SystemTcpConnect: TcpConnect` | Client dialing. Requires Async and ProcessHost. Bundled in `Process` (`[api.std.process]`) |
+| `SystemTcpStream` | `handler SystemTcpStream: TcpStream` | Connection I/O and client TLS. Requires Async and ProcessHost. Bundled in `Process` |
+| `SystemTcpListen` | `handler SystemTcpListen: TcpListen` | Listening and accepting. Requires Async and ProcessHost. Bundled in `Process` |
 
 ```emel
-pub effect Tcp {
+pub effect TcpConnect {
   suspend fn connect(host: String, port: Int) -> Connection
     fails HostNotFound | ConnectionRefused | TcpFailure
-  suspend fn read(conn: Connection, max: Int) -> Option[Bytes] fails ConnectionClosed | TcpFailure
-  suspend fn write(conn: Connection, data: Bytes) -> () fails ConnectionClosed | TcpFailure
+}
+
+pub effect TcpStream {
+  suspend fn read(conn: Connection, max: Int) -> Option[Bytes]
+    fails ConnectionClosed | TcpFailure
+  suspend fn write(conn: Connection, data: Bytes) -> ()
+    fails ConnectionClosed | TcpFailure
   suspend fn upgrade_tls(conn: Connection, server_name: String, verify: Verify) -> ()
     fails ConnectionClosed | TlsFailure | TcpFailure
   suspend fn close(conn: Connection) -> ()
 }
 
-pub fn read_exact(conn: Connection, n: Int) -> Bytes fails ConnectionClosed | TcpFailure uses { Tcp }
+pub effect TcpListen {
+  suspend fn listen(host: String, port: Int) -> Listener
+    fails HostNotFound | AddressInUse | TcpFailure
+  suspend fn accept(listener: Listener) -> Connection
+    fails TcpFailure
+  suspend fn close(listener: Listener) -> ()
+}
+
+pub fn read_exact(conn: Connection, n: Int) -> Bytes
+  fails ConnectionClosed | TcpFailure
+  uses { TcpStream }
 ```
 
 - `connect` resolves `host`, which is a name or an IP address written as a string, and connects to `port`. A `port` outside 1 to 65535 fails with TcpFailure.
-- `read` returns `Some` of at least 1 and at most `max` bytes, as many as have arrived. After the peer has finished sending and closed its side, it returns `None`. A `max` less than 1 is a defect (``Tcp.read was given max <max>, which is less than 1``).
-- `read_exact` calls `read` until it has exactly `n` bytes, and returns them. When `read` returns `None` before that, it fails with ConnectionClosed. An `n` of 0 returns the empty Bytes without reading, and a negative `n` is a defect (``Tcp.read_exact was given n <n>, which is negative``). It is a function on top of `read`, not an operation, so a handler does not implement it.
+- `read` returns `Some` of at least 1 and at most `max` bytes, as many as have arrived. After the peer has finished sending and closed its side, it returns `None`. A `max` less than 1 is a defect (``TcpStream.read was given max <max>, which is less than 1``).
+- `read_exact` calls `read` until it has exactly `n` bytes, and returns them. When `read` returns `None` before that, it fails with ConnectionClosed. An `n` of 0 returns the empty Bytes without reading, and a negative `n` is a defect (``TcpStream.read_exact was given n <n>, which is negative``). It is a function on top of `read`, not an operation, so a handler does not implement it.
 - `write` returns after all of `data` has been handed to the host.
-- `upgrade_tls` performs a TLS handshake on the connection, as the client, and turns the same `Connection` into a TLS connection: `read` and `write` after it go through TLS. `server_name` is sent as the server name indication. `verify` chooses how the certificate of the peer is checked: `Full(roots:)` verifies its chain up to `roots` and checks that it is for `server_name`; `ChainOnly(roots:)` verifies the chain only; `NoVerification` checks nothing, so the connection is encrypted but the peer is not authenticated. `roots` is `SystemRoots`, the roots that the host trusts (on WASM, the roots bundled with emela, `[target.wasm.external]`), or `Pem(text:)`, one or more CA certificates in PEM, which are then the only roots trusted. `VERIFY_FULL` is `Full(roots: SystemRoots)`.
+- `upgrade_tls` performs a TLS handshake on the connection, as the client, and turns the same `Connection` into a TLS connection: `read` and `write` after it go through TLS. `server_name` is sent as the server name indication. `verify` chooses how the certificate of the peer is checked: `Full(roots:)` verifies its chain up to `roots` and checks that it is for `server_name`; `ChainOnly(roots:)` verifies the chain only; `NoVerification` checks nothing, so the connection is encrypted but the peer is not authenticated. `roots` is `SystemRoots`, the roots that the host trusts (on WASM, the roots bundled with emela, `[target.wasm.external]`), or `Pem(text:)`, one or more CA certificates in PEM, which are then the only roots trusted. `VERIFY_FULL` is `Full(roots: SystemRoots)`. Server-side TLS on a connection from `accept` is not provided.
 - When the handshake or the verification fails, or `text` of `Pem` is not one or more certificates in PEM, `upgrade_tls` fails with TlsFailure and the connection is closed.
-- If, when `upgrade_tls` is called, the handler holds bytes that have arrived on the connection and that `read` has not returned, it does not start the handshake: it fails with TlsFailure and the connection is closed. A server sends no TLS bytes before the client's first handshake message, so such bytes cannot be part of the handshake.
-- Upgrading a TLS connection is a defect (``Tcp.upgrade_tls was given a connection that is already TLS``), and so is upgrading a connection while a `read` or a `write` on it is waiting (``Tcp.upgrade_tls was given a connection that is being read or written``).
-- `close` closes the connection. Closing a closed connection does nothing. `read` and `write` on a closed connection fail with ConnectionClosed, as they do after the peer has reset the connection.
-- There is no timeout. Write it with `Task.timeout` (`[task.combinators]`). When a fiber waiting in `connect`, `read`, `write` or `upgrade_tls` is interrupted, the wait is abandoned (`[ext.call]`, `[ext.c-host]`). The connection stays open.
-- The release of `SystemTcp` closes the connections it opened that are still open. A connection can be used only inside the with of the handler that opened it. Passing a connection to an operation, `close` included, after that with has ended, or passing it to another handler than the one that opened it, is a defect (``a connection was used outside the with of the handler that opened it``).
+- If, when `upgrade_tls` is called, the stream handler holds bytes that have arrived on the connection and that `read` has not returned, it does not start the handshake: it fails with TlsFailure and the connection is closed. A server sends no TLS bytes before the client's first handshake message, so such bytes cannot be part of the handshake.
+- Upgrading a TLS connection is a defect (``TcpStream.upgrade_tls was given a connection that is already TLS``), and so is upgrading a connection while a `read` or a `write` on it is waiting (``TcpStream.upgrade_tls was given a connection that is being read or written``).
+- `close` on a `Connection` closes the connection. Closing a closed connection does nothing. `read` and `write` on a closed connection fail with ConnectionClosed, as they do after the peer has reset the connection.
+- `listen` binds a listening socket to `host` and `port`. `host` is a name or an IP address written as a string. A `port` outside 1 to 65535 fails with TcpFailure. When the address is already in use, it fails with AddressInUse.
+- `accept` waits until a peer connects and returns a `Connection` used with `TcpStream`. Closing the listener does not close connections already returned by `accept`. Several fibers MAY call `accept` on the same listener at once. `accept` on a closed listener fails with TcpFailure.
+- `close` on a `Listener` closes the listener. Closing a closed listener does nothing.
+- There is no timeout. Write it with `Task.timeout` (`[task.combinators]`). When a fiber waiting in `connect`, `listen`, `accept`, `read`, `write` or `upgrade_tls` is interrupted, the wait is abandoned (`[ext.call]`, `[ext.c-host]`). The connection or listener stays open.
+- `SystemTcpConnect`, `SystemTcpStream` and `SystemTcpListen` opened in the same `with` (including through `Process`) share one set of connections: a `Connection` from `connect` or from `accept` is used with `TcpStream` in that `with`. The release of `SystemTcpStream` closes every connection in that set that is still open. The release of `SystemTcpListen` closes every listener it opened that is still open. A connection or listener can be used only inside that `with`. Passing one to an operation, `close` included, after that `with` has ended, or to handlers of another `with`, is a defect (``a connection was used outside the with of the handler that opened it``, ``a listener was used outside the with of the handler that opened it``).
 - Two concurrent `read`s on the same connection, or two concurrent `write`s, are a defect (``two reads of a connection ran at once``, ``two writes of a connection ran at once``). A `read` and a `write` on the same connection MAY run concurrently.
-- Tcp is not Immediate (`[type.effect-bound]`), so it cannot be used inside the callback of an external function.
-- `SystemTcp` requires the host kind ProcessHost (`[effect.host-kind]`): a page of a web browser has no TCP. It uses `node:net` and `node:tls` on JS. On native it resolves names with `getaddrinfo` on another thread and waits on non-blocking sockets with `em_on_readable` and `em_on_writable` (`[ext.c-host]`). On WASM it uses `wasi:sockets@0.3.0`, and performs TLS inside the component (`[target.wasm.external]`). `upgrade_tls` has no native implementation yet, and calling it on native is a compile error (E5001).
+- `TcpConnect`, `TcpStream` and `TcpListen` are not Immediate (`[type.effect-bound]`), so they cannot be used inside the callback of an external function.
+- The three system handlers require the host kind ProcessHost (`[effect.host-kind]`): a page of a web browser has no TCP. They use `node:net` and `node:tls` on JS. On native they resolve names with `getaddrinfo` on another thread and wait on non-blocking sockets with `em_on_readable` and `em_on_writable` (`[ext.c-host]`, `[target.native.event-loop]`). On WASM they use `wasi:sockets@0.3.0`, and perform client TLS inside the component (`[target.wasm.external]`). `upgrade_tls` has no native implementation yet, and calling it on native is a compile error (E5001).
+
+impl (`[trait.derive]`): Every error has `derive Show` (their contents are shown when they reach main or a test; `[dyn.error]`).
+
+### Std.Udp (`std/udp.emel`, `std/udp.mjs`, `std/udp.c`) `[api.std.udp]`
+
+The platform layer (`[lib.layers]`). Unicast UDP: bind a socket, receive a datagram with the peer's address, send a datagram to a peer, and close the socket. Multicast and broadcast are not included.
+
+| Declaration | Contents | Description |
+|---|---|---|
+| `Socket` | `opaque type Socket` | An open UDP socket, or one that was closed |
+| `HostNotFound` | `error HostNotFound(host: String)` | The name could not be resolved |
+| `AddressInUse` | `error AddressInUse(host: String, port: Int)` | `bind` could not bind because the address is already in use |
+| `UdpFailure` | `error UdpFailure(message: String)` | Any other failure of the host. The reason is in `message` |
+| `Udp` | `effect Udp` | `bind`, `recv_from`, `send_to` and `close`, below |
+| `SystemUdp` | `handler SystemUdp: Udp` | `node:dgram` on JS, POSIX datagram sockets on native, `wasi:sockets@0.3.0` on WASM. Requires Async and ProcessHost. Bundled in `Process` (`[api.std.process]`) |
+
+```emel
+pub effect Udp {
+  suspend fn bind(host: String, port: Int) -> Socket
+    fails HostNotFound | AddressInUse | UdpFailure
+  suspend fn recv_from(sock: Socket, max: Int) -> (Bytes, String, Int)
+    fails UdpFailure
+  suspend fn send_to(sock: Socket, data: Bytes, host: String, port: Int) -> ()
+    fails HostNotFound | UdpFailure
+  suspend fn close(sock: Socket) -> ()
+}
+```
+
+- `bind` creates a UDP socket and binds it to `host` and `port`. `host` is a name or an IP address written as a string. A `port` outside 0 to 65535 fails with UdpFailure. Port `0` asks the host for an ephemeral port. When the address is already in use, it fails with AddressInUse.
+- `recv_from` returns at least 1 and at most `max` bytes of one datagram, the peer's address as a string, and the peer's port. A `max` less than 1 is a defect (``Udp.recv_from was given max <max>, which is less than 1``). It waits until a datagram arrives. When the datagram is longer than `max`, it fails with UdpFailure and does not return a truncated payload.
+- `send_to` sends all of `data` as one datagram to `host` and `port`. An empty `data` is allowed. A `port` outside 1 to 65535 fails with UdpFailure. `host` is a name or an IP address written as a string; failure to resolve is HostNotFound.
+- `close` closes the socket. Closing a closed socket does nothing. `recv_from` and `send_to` on a closed socket fail with UdpFailure.
+- There is no timeout. Write it with `Task.timeout` (`[task.combinators]`). When a fiber waiting in `bind`, `recv_from` or `send_to` is interrupted, the wait is abandoned (`[ext.call]`, `[ext.c-host]`). The socket stays open.
+- The release of `SystemUdp` closes the sockets it opened that are still open. A socket can be used only inside the with of the handler that opened it. Passing a socket to an operation, `close` included, after that with has ended, or passing it to another handler than the one that opened it, is a defect (``a socket was used outside the with of the handler that opened it``).
+- Two concurrent `recv_from`s on the same socket, or two concurrent `send_to`s, are a defect (``two receives of a socket ran at once``, ``two sends of a socket ran at once``). A `recv_from` and a `send_to` on the same socket MAY run concurrently.
+- Multicast and broadcast are not provided. A host rejection for those uses is UdpFailure.
+- Udp is not Immediate (`[type.effect-bound]`), so it cannot be used inside the callback of an external function.
+- `SystemUdp` requires the host kind ProcessHost (`[effect.host-kind]`): a page of a web browser has no UDP. It uses `node:dgram` on JS. On native it resolves names with `getaddrinfo` on another thread and waits on non-blocking sockets with `em_on_readable` and `em_on_writable` (`[ext.c-host]`, `[target.native.event-loop]`). On WASM it uses `udp-socket` of `wasi:sockets@0.3.0` (`[target.wasm.external]`).
 
 impl (`[trait.derive]`): Every error has `derive Show` (their contents are shown when they reach main or a test; `[dyn.error]`).
 
