@@ -98,6 +98,8 @@ This proposal is the first two of four steps: the square root and the integer po
 - A type for binary32, `Float32`, with the functions of this proposal in its own module. Many microcontrollers have hardware arithmetic for binary32 only.
 - `exp` and `log` of `Float`, then the power with a `Float` exponent, the other roots, and the hyperbolic functions.
 
+Code that is written once for several numeric types needs a trait that these types share, with the arithmetic as well as these functions, because an operator cannot be used on a type parameter (`[fn.operator]`). That trait is a separate proposal. The functions of this proposal stay in the module of the type, and an implementation of the trait for `Float` calls them. If the functions of the trait do not take `self`, the method call `x.sin()` finds only `Float.sin` and is not ambiguous (E3110, `[type.rules]`).
+
 An operator for the power is a separate decision. It needs a precedence, an associativity, and rules for its operand types.
 
 ## Diagnostics
@@ -124,7 +126,8 @@ An operator for the power is a separate decision. It needs a precedence, an asso
 - Leave the functions to each host library. JS, the C library and a software implementation on WASM would then disagree on some arguments, and `[target]` would not hold.
 - Leave the accuracy implementation-defined. A program could not tell whether an angle is good enough for its use, and a wrong coefficient would not be a violation of the specification.
 - Require correctly rounded trigonometric functions. The result would then be fixed without naming an algorithm, but the implementation needs arithmetic wider than binary64 for some arguments, and the feature would wait for it. The bounds of this proposal can be tightened later.
-- Put the functions in a module of their own, such as `Std.Math`. There is no overloading (`[intro.premises]`) and no type parameter that abstracts over numeric types (`[fn.operator]`), so one module could not hold both a `sin` of `Float` and a `sin` of `Float32` under that name. A module for each numeric type already holds the functions of that type.
+- Put the functions in a module of their own, such as `Std.Math`. A module cannot define two functions with the same name, even for different parameter types (E2103, `[module.resolution]`), so it could not hold both a `sin` of `Float` and a `sin` of `Float32` under that name. A module for each numeric type already holds the functions of that type.
+- Declare the functions only in a trait, so that `sin` is chosen by the type of its argument (`[trait.call]`). `Float` is the only type that would implement it now, and code that uses only `Float` would have to know the trait. The other functions of `Float`, such as `floor` and `abs`, are in its module. A trait can be added over the functions of this proposal without changing them ("Later proposals").
 - Add `hypot(x, y)`, the length of a vector of two coordinates that does not overflow when a square does. It does not give the length of a vector of three coordinates. A length belongs with the type of the vector, in a library.
 - Make an argument outside the domain a defect. Division of `Float` already gives a NaN rather than a defect, and a NaN lets a later `is_nan` decide what to do. A defect would stop a pass over a point cloud at the first invalid coordinate.
 - Add `exp`, `log` and the power with a `Float` exponent in the same proposal. A length and a rotation do not use them.
