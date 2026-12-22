@@ -571,6 +571,22 @@ impl: Bool, Int, Int64, UInt8, UInt, UInt64, Float, String, Bytes, Instant, Dura
 
 The notes defined by `Std.Shape` are `"description"`, `"pattern"`, `"format"`, `"minimum"`, `"maximum"`, `"min_length"`, `"max_length"`, `"min_items"` and `"max_items"`, each with the value its function above writes. Notes are only described: the notes do not change which values a shape describes, and nothing in `Std.Shape` checks them. Other notes may be added with `annotate`.
 
+### Std.Numeric (`std/numeric.emel`) `[api.std.numeric]`
+
+Experimental (`numeric-traits`). The traits that the numeric types share, for functions that work for every type of number. In a module whose Pome does not enable the feature, this module is not found (E2004).
+
+| Declaration | Contents | Description |
+|---|---|---|
+| `Num` | `trait Num { fn zero() -> Self; fn one() -> Self; fn add(self, other: Self) -> Self; fn sub(self, other: Self) -> Self; fn mul(self, other: Self) -> Self }` | A number that can be added, subtracted and multiplied |
+| `Real` | `trait Real: Num { fn from_int(n: Int) -> Self; fn from_float(x: Float) -> Self; fn neg(self) -> Self; fn div(self, other: Self) -> Self; fn less_than(self, other: Self) -> Bool; fn sqrt(x: Self) -> Self; fn sin(x: Self) -> Self; fn cos(x: Self) -> Self; fn tan(x: Self) -> Self; fn asin(x: Self) -> Self; fn acos(x: Self) -> Self; fn atan(x: Self) -> Self; fn atan2(y: Self, x: Self) -> Self; fn pi() -> Self }` | A number that also has negation, division, an order, the square root and the trigonometric functions |
+
+impl: Int, Int64, UInt8, UInt, UInt64 and Float have Num. Float has Real. No integer type has Real.
+
+- For these types, `zero` and `one` are 0 and 1, and `add`, `sub` and `mul` give the results of the operators `+`, `-` and `*` (`[fn.operator]`). For Float, `neg`, `div` and `less_than` give the results of unary `-`, `/` and `<`.
+- For Float, `from_int`, `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan` and `atan2` give the results of the functions of the same names in `[api.float]`, `pi` gives `PI`, and `from_float` returns its argument. They can be used in a module that does not enable `float-math`.
+- The functions of `Real` that do not take `self` are called as `Real.sin(x)`. A method call `x.sin()` on a Float is `Float.sin` (`[type.rules]`).
+- The traits promise no algebraic law and no bound on the error of a result. An impl for another type states its own.
+
 ### Std.Json (`std/json.emel`) `[api.std.json]`
 
 | Declaration | Contents | Description |
