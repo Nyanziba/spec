@@ -1,11 +1,13 @@
 ---
 title: Rootstock, the modules of the bundled sources only
 authors: [Alliana]
-status: draft
+status: accepted
 issue: 46
 touches: [kw.annotation, module.name, module.resolution, module.pome, lib.layers, lib.api-rules, api, api.string, lsp.completion, cmd.lib-dir, diag.list]
 requires: []
 related: []
+pr: 64
+decided: 2026-12-26
 ---
 
 # Rootstock, the modules of the bundled sources only
@@ -82,3 +84,7 @@ None.
 ## Prior art
 
 ## Open questions
+
+## Decision
+
+Adopted by Allianaab2m without the approvals of two members of the Core team.
