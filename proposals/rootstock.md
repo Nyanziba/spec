@@ -8,6 +8,7 @@ requires: []
 related: []
 pr: 64
 decided: 2026-12-26
+implementation: emela-lang/emela#1216
 ---
 
 # Rootstock, the modules of the bundled sources only
