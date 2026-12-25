@@ -73,7 +73,7 @@ No program stops compiling. A program run by `emela run` or `emela test` on WASM
 
 emela-driver: the option of the two commands in `run.rs` (`wasmtime_run_command`, which `emela test` uses too, and `wasmtime_serve_command`). wasmtime 49.0.3 and 52.0.0 accept `inherit-env` for `run` and for `serve`.
 
-A prototype is the branch `feat/wasm-run-environment`. Its test runs one program with a variable that is set, one that is empty and one that is not set, on the three targets, with `emela run` and with `emela test`. An HTTP service that answers with a variable gave `None` before and the value after, under wasmtime 49.0.3.
+The prototype is emela-lang/emela#1226. Its test runs one program with a variable that is set, one that is empty and one that is not set, on the three targets, with `emela run` and with `emela test`. An HTTP service that answers with a variable gave `None` before and the value after, under wasmtime 49.0.3.
 
 ## Alternatives
 
