@@ -1,7 +1,7 @@
 ---
 title: Flags of EMELA_CC_ARGS are outside the rules of [target]
 authors: [Alliana]
-status: accepted
+status: implemented
 issue: 51
 touches: [target, target.native.cc]
 requires: []
