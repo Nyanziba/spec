@@ -8,6 +8,7 @@ requires: []
 related: [handler-init-arguments, layer-parameters, with-parenthesized-items, handler-value-by-self]
 pr: 35
 decided: 2026-12-26
+implementation: emela-lang/emela#1240
 ---
 
 # Parentheses on the items of a with that make or run something
