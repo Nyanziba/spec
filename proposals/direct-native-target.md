@@ -12,7 +12,7 @@ related: [native-target]
 
 ## Summary
 
-Add a build target `asm` that compiles Emela directly to machine code or assembly to produce a native executable for the host machine without invoking a C compiler. It follows every semantic rule of `[target]` and `[dyn]`, writes its executable to `target/emela/asm/main`, and leaves the existing C-based `native` target unchanged while a direct backend matures.
+Add a build target `asm` that compiles Emela directly to machine code and emits a standalone native executable for Linux x86_64, Linux aarch64, macOS arm64, and Windows x86_64, without invoking a C compiler or an external assembler. It follows every semantic rule of `[target]` and `[dyn]`, writes its executable to `target/emela/asm/main` (`main.exe` on Windows), and leaves the existing C-based `native` target unchanged while a direct machine-code backend matures.
 
 ## Motivation
 
@@ -37,7 +37,7 @@ No language syntax changes.
 #### Target overview (`[target]`, `[target.asm]`)
 
 - `asm` is added as a fourth build target alongside `js`, `wasm`, and `native`. Like `native`, it is a Tier 2 target: it MUST satisfy every rule in Chapter 16 (`[target.number]`, `[target.string]`, `[target.tail-call]`) and Chapter 14 (`[dyn]`), and pass the conformance test suite for supported constructs, while new features MAY arrive later than on Tier 1.
-- The `asm` target makes a native executable for the machine that runs the compiler by generating machine code directly, or by generating assembly and assembling it into an executable, without emitting C or invoking a C compiler.
+- The `asm` target makes a standalone native executable directly by encoding machine code and emitting the platform executable format (ELF on Linux x86_64 and Linux aarch64, PE on Windows x86_64, Mach-O on macOS arm64), without emitting C and without invoking a C compiler or an external assembler.
 - `EMELA_CC` and `EMELA_CC_ARGS` are not read by the `asm` target.
 - Supported platforms for `asm` are:
   - Linux on x86_64
@@ -47,7 +47,7 @@ No language syntax changes.
 - The observable executable file is `main` on Linux and macOS, and `main.exe` on Windows.
 - Emela source remains platform-independent; the same program MUST produce the same observable results across all supported platforms.
 - Arithmetic, overflow, division by zero, `INT_MIN / -1`, shift-count bounds, Float conversions and formatting, string grapheme/code-point semantics, strict left-to-right evaluation, self tail-call optimization, `with`/`init`/`release` unwinding, and defect propagation MUST match `[target]` and `[dyn]`.
-- Memory representation, register allocation, instruction selection, calling conventions, executable container format (ELF, Mach-O, PE), and intermediate files (such as emitted assembly text or object files) are implementation-defined (`[target.unspecified]`).
+- Memory representation, register allocation, instruction selection, calling conventions, executable container layout (ELF, Mach-O, PE), and any internal assembly representation or diagnostic files are implementation-defined (`[target.unspecified]`).
 
 #### Output and running (`[target.asm.output]`, `[target.asm.run]`)
 
@@ -110,7 +110,7 @@ Additive change. Existing programs, `Pome.toml` manifests, and builds targeting 
 ## Open questions
 
 - **Target name**: Should the build target be named `asm`, `machine`, `direct`, or exposed as a backend mode of `native` (for example, when no C host files are present)?
-- **Direct machine code vs assembly text**: Should the specification promise only the executable `main` (making direct machine-code emission vs emitting `.s` and running an assembler implementation-defined), or should it also define an observable assembly output file or flag (such as `--emit-asm`)?
+- **Direct machine-code emission and optional assembly inspection**: The target emits an executable binary directly (no external C compiler or external assembler). Should an optional flag (such as `--emit-asm`) also be specified to dump human-readable assembly for debugging, or should only the executable `main` (`main.exe` on Windows) be observable?
 - **OS interface, external linker/signer, and `emela doctor`**: Linux x86_64 and Linux aarch64 can emit ELF executables using Linux system calls directly without a C library or external linker, Windows x86_64 can emit PE executables importing Win32 system DLLs (such as `kernel32.dll`) directly without a C compiler, and macOS arm64 requires linking `libSystem` and ad-hoc signing. Should the `asm` target require zero external tools on all supported platforms, or permit invoking a platform linker/signer where required by the OS (and report it in `emela doctor`)?
 - **Experimental gating**: Should `--target asm` start behind an experimental feature flag (`[intro.experimental]`) before becoming a stable build target?
 - **User `@external` and `@export`**: Should user `@external` remain unsupported (E5001) on `asm`, or should `asm` support link-time C ABI symbols (`@external(c, "name")` without `.c` files) or a dedicated low-level `@external` language? Should `@export` have a dedicated diagnostic code while unsupported?

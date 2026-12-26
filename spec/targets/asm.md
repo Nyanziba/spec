@@ -1,12 +1,12 @@
 # 16.9 The direct native target `[target.asm]`
 
-The `asm` target makes a native executable for the machine that runs the compiler by generating machine code directly, or by generating assembly and assembling it into an executable, without emitting C or invoking a C compiler. It does not build for another OS or CPU. Passing `--target asm` to `emela build`, `emela run` or `emela test` builds for this target.
+The `asm` target makes a native executable directly by emitting machine code into the platform executable format without emitting C and without invoking a C compiler or an external assembler. Passing `--target asm` to `emela build`, `emela run` or `emela test` builds for this target.
 
 - The meaning of numbers, strings, tail calls and dynamic semantics follows `[target.number]`, `[target.string]`, `[target.tail-call]` and `[dyn]`. `+`, `-`, `*` and unary minus on Int and Int64 wrap around in two's complement, `+`, `-` and `*` on UInt8, UInt and UInt64 wrap around modulo 2^n, division by zero is a defect, `-2147483648 / -1` wraps around (the remainder is 0), and a negative shift amount is a defect.
 - The supported platforms are Linux on x86_64, Linux on aarch64, macOS on arm64 and Windows on x86_64.
 - `EMELA_CC` and `EMELA_CC_ARGS` are not read by the `asm` target.
 - Emela source has no construct that depends on the OS or CPU, and a program has the same meaning on every supported platform.
-- Instruction selection, register allocation, calling conventions, memory layout, executable format (ELF, Mach-O, PE), and whether the compiler emits machine code directly or emits assembly and assembles it are implementation-defined (`[target.unspecified]`).
+- Instruction selection, register allocation, calling conventions, memory layout and executable container layout (ELF, Mach-O, PE) are implementation-defined (`[target.unspecified]`).
 
 ## 16.9.1 Output `[target.asm.output]`
 
