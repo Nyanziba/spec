@@ -8,6 +8,7 @@ requires: []
 related: [external-effect, host-kinds, host-effects]
 pr: 56
 decided: 2026-12-26
+implementation: emela-lang/emela#1255
 ---
 
 # The host effect Io, and pure fn
