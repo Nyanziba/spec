@@ -1,7 +1,7 @@
 ---
 title: State as an item of a with
 authors: [somnicattus]
-status: accepted
+status: implemented
 issue:
 touches: [effect.state, effect.decl, module.resolution, trait.builtin, dyn.memory, lib.layers, api.std.state, api.std.console, api.std.http, api.test-handlers, open.next]
 requires: []
