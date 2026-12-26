@@ -8,6 +8,7 @@ requires: []
 related: [doctor-command, test-reporters]
 pr: 41
 decided: 2026-12-26
+implementation: emela-lang/emela#1264
 ---
 
 # emela compiler, the stages of the compiler for build tools
