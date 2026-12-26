@@ -8,6 +8,7 @@ requires: []
 related: [native-target]
 pr: 55
 decided: 2026-12-26
+implementation: emela-lang/emela#1247
 ---
 
 # Flags of EMELA_CC_ARGS are outside the rules of [target]
