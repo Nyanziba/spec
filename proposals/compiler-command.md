@@ -1,11 +1,13 @@
 ---
 title: emela compiler, the stages of the compiler for build tools
 authors: [Alliana]
-status: draft
+status: accepted
 issue:
 touches: [cmd, cmd.compiler (new), cmd.test.events (new), diag]
 requires: []
 related: [doctor-command, test-reporters]
+pr: 41
+decided: 2026-12-26
 ---
 
 # emela compiler, the stages of the compiler for build tools
@@ -142,3 +144,19 @@ A column is counted in Unicode scalar values (code points), in the answer, in th
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approvals of two members of the Core team. Approved by somnicattus.
+
+somnicattus:
+
+1146404 を読みました．4 回目のレビューと補足で挙げた点は，すべて反映されていると確かめました．
+
+- 読み書きできないときの `inputs`: 「a file or directory that exists could not be read, or the output could not be written」で，4 回目のレビューの表の 3 つの場合（`--out-dir` のパスにある普通のファイル，読み取り専用の `main.mjs`，読む権限のない `src/main.emel`）と，補足の `Pome.toml`・`Pome.lock` を読めない場合が，どれも null になります．「that exists」があるので，無いファイルを `inputs.files` に入れる規則とも重なりません
+- `emit` の診断: 4 回目のレビューの細かい点 1 に挙げた E2006，E2007，E5001 は，`emela build` の診断として `emit` が返すことになりました．`rendered` を，`emit` では診断を返す command の文としたことも，型エラー（E3001）が 1 つあるプロジェクトで `emela check`，`emela build`，`emela test` がどれも最後に件数の行（`1 error`）を書くので，「including the last line with the counts」と合います
+- 標準入力と引数: `[cmd.test.events]` に足した文は，`[cmd.test.output]` の「Standard input is not passed to the program: `SystemStdin` reads an empty input, and `SystemArgs` returns `[]`」と合っています
+- Implementation の，試作が遅れている点の 3 つと，プロジェクトが決まる前の E9001 で無い `path` を `inputs.files` と `inputs.dirs` の両方に入れることも，入っています
+
+### 細かい点（採択を止めるものではありません）
+
+1. proposal の emit の節の「an `-I` that shadows a header of the runtime can」は，#55 の Meaning と同じ文です．#55 のレビューに書いたとおり，`EMELA_CC_ARGS` の `-I` で隠れるのは runtime が `#include <...>` で読む標準のヘッダ（`math.h`，`stdint.h`）で，`emela_runtime.h` と `emela.h` は隠れませんでした．ビルドツールが `flags` の後に足す `-I` は試していませんが，`#include "..."` は `-I` のディレクトリより先に読む側のファイルのディレクトリを探すので，同じ結果になるはずです．#55 の文を直すなら，こちらも同じに直すことになります．
+2. `[target]` の文から `[cmd.compiler]` もたどれるようにする点（#55 の 1 回目のレビューの細かい点 3）は，#55 のレビューに書きました．こちらが #55 より後に入るなら，こちらの PR で `[target]` の文に `[cmd.compiler]` を足すことになります．
