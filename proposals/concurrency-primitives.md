@@ -1,11 +1,13 @@
 ---
 title: Tasks and Queue, without Async and Deferred
 authors: [Alliana]
-status: draft
+status: accepted
 issue: emela-lang/spec#46
 touches: [diag.list, glossary.terms, kw.annotation, module.resolution, effect.decl, effect.use, effect.with, effect.handler, effect.async, effect.state, effect.label, effect.host-access, type.fn, type.rules, trait.builtin, task, task.basic, task.group, task.background, task.combinators, task.interrupt, task.cause, task.semaphore, task.queue, task.deferred, dyn.memory, lib.layers, lib.http-service, api.std.clock, api.std.task, api.std.semaphore, api.std.queue, api.std.deferred, target.js.event-loop, lsp.completion, lsp.code-action]
 requires: [generator, exhaustion]
 related: [handler-field-capability, host-side-effects]
+pr: 62
+decided: 2026-12-26
 ---
 
 # Tasks and Queue, without Async and Deferred
@@ -210,3 +212,5 @@ pub effect Queue[A] {
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approvals of two members of the Core team.
