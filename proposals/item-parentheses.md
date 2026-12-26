@@ -1,11 +1,13 @@
 ---
 title: Parentheses on the items of a with that make or run something
 authors: [Alliana]
-status: draft
+status: accepted
 issue: emela-lang/spec#18
 touches: [diag.list, grammar.decl, grammar.expr, module.resolution, effect.use, effect.with, effect.handler, effect.layer, effect.label, task.group, task.combinators, task.deferred, task.queue, ext.decl, test, lib.layers, lib.http-service, api.std.process, api.std.platform, lsp.code-action]
 requires: []
 related: [handler-init-arguments, layer-parameters, with-parenthesized-items, handler-value-by-self]
+pr: 35
+decided: 2026-12-26
 ---
 
 # Parentheses on the items of a with that make or run something
@@ -105,3 +107,9 @@ Not surveyed. The rule tells apart two uses of a name that only Emela's with has
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approvals of two members of the Core team. Approved by somnicattus.
+
+somnicattus:
+
+反映ありがとうございます．implicit init の分離も，init・フィールド・release のない handler を括弧なし（E4104 のまま）にする「何かが走る／走らない」の線も，どちらも納得しました．LGTM です．
