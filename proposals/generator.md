@@ -8,6 +8,7 @@ requires: [handler-field-capability, host-side-effects]
 related: [handler-member-gaps-2]
 pr: 60
 decided: 2026-12-26
+implementation: emela-lang/emela#1259
 ---
 
 # Generators, for, and handlers without resume
