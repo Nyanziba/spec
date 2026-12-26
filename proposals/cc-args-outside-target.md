@@ -1,11 +1,13 @@
 ---
 title: Flags of EMELA_CC_ARGS are outside the rules of [target]
 authors: [Alliana]
-status: draft
+status: accepted
 issue: 51
 touches: [target, target.native.cc]
 requires: []
 related: [native-target]
+pr: 55
+decided: 2026-12-26
 ---
 
 # Flags of EMELA_CC_ARGS are outside the rules of [target]
@@ -63,3 +65,32 @@ Changes to the specification:
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approvals of two members of the Core team. Approved by somnicattus.
+
+somnicattus:
+
+3436d62 を読みました．前回のレビューで挙げた点は，次のとおり反映されていると確かめました．
+
+- 1（host の C のための `-I` と `-l` で保証が残るのかの食い違い）: どの種類の flag も規則から外さない，という答えに揃いました．Meaning，Alternatives，PR の本文と，#41 の proposal（1146404 の emit の節）が同じ答えになっています
+- 細かい点 1（doctor）: 「do not warn that a flag of `EMELA_CC_ARGS` may break `[target]`」になり，`EMELA_CC_ARGS` の値を表示する `[cmd.doctor]` と食い違わなくなりました
+- 細かい点 2（emela-lang/emela#1184）: Compatibility と Implementation が #1184 を指すようになりました
+
+### 細かい点（採択を止めるものではありません）
+
+1. Meaning に足した「An `-I` that shadows a header of the runtime can change them」の「a header of the runtime」は，runtime 自身のヘッダ（`emela_runtime.h`）とも読め，その読み方では試した結果と合いません．native の build で `EMELA_CC_ARGS` に `-I<dir>` を渡し，`<dir>` に `#error` だけを書いたヘッダを 1 つずつ置いて試しました（Ubuntu 26.04，gcc 15.2.0 と clang 21.1.8 のどちらも同じ結果）．
+
+   | `<dir>` に置いたヘッダ | 結果 |
+   |---|---|
+   | `math.h` | 置いたヘッダが読まれて E9103 |
+   | `stdint.h` | 置いたヘッダが読まれて E9103 |
+   | `emela_runtime.h` | 読まれず，build が通る |
+   | `emela.h` | 読まれず，build が通る |
+
+   生成した C と runtime は，runtime 自身のヘッダを `#include "..."` で読むので，`-I` のディレクトリより先に，読む側のファイルと同じディレクトリにあるものが見つかります．`-I` で隠れるのは，runtime が `#include <...>` で読む標準のヘッダです．「An `-I` that shadows a header that the runtime includes (`<math.h>`)」のように書くと，試した結果と合います．#41 の proposal の emit の節にも同じ文があります．
+
+2. `[target]` の最初の段落では，足した文が「The same program MUST give the same observable results on every target.」と「To make this possible, ...」の間に入ったので，「To make this possible」の「this」が，直前の「this does not hold」の文を指すとも読めます．例外を最初の文の中に入れると，「this」は規則を指したままになります．
+
+   > The same program MUST give the same observable results on every target, except for a native executable built with some flags of `EMELA_CC_ARGS` (`[target.native.cc]`). To make this possible, the meaning of numbers and strings is defined independently of the targets.
+
+   前回の細かい点 3（#41 が採択されると，ビルドツールが足す flag でも保証が外れるので，`[target]` から `[cmd.compiler]` もたどれるようにする）は，まだどちらの PR にも入っていません．#41 と #55 のうち後に入るほうの PR で，この文を「... built with some flags of `EMELA_CC_ARGS` (`[target.native.cc]`) or of a build tool (`[cmd.compiler]`)」のようにする，という理解でよいでしょうか．
