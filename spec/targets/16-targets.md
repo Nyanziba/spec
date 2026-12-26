@@ -2,9 +2,9 @@
 
 The same program MUST give the same observable results on every target. For the native target, this does not hold for an executable built with some flags of `EMELA_CC_ARGS` (`[target.native.cc]`). To make this possible, the meaning of numbers and strings is defined independently of the targets.
 
-There are three targets: JS, WASM and native. JS and WASM are Tier 1, and native is Tier 2. A Tier 2 target has the same meaning as Tier 1, meets every rule in this chapter, and passes the same test suite. However, new features MAY arrive later than on Tier 1.
+There are four targets: JS, WASM, native and asm. JS and WASM are Tier 1, and native and asm are Tier 2. A Tier 2 target has the same meaning as Tier 1, meets every rule in this chapter, and passes the same test suite. However, new features MAY arrive later than on Tier 1.
 
-The native target makes an executable for the machine that builds it, by emitting C and compiling it with the C compiler and the C library of that machine (`[target.native]`). The supported platforms are macOS on arm64 and Linux on x86_64 with glibc, the platforms for which the compiler is released and on which the native target is tested. On another POSIX system the native target MAY work, and it is not tested. Windows is not supported (18.1 #39). The constructs that the native target does not support yet are in `[target.native.unsupported]`, and using them is a compile error. The observable behavior of each target is in `[target.js]`, `[target.wasm]` and `[target.native]`.
+The native target makes an executable for the machine that builds it, by emitting C and compiling it with the C compiler and the C library of that machine (`[target.native]`). The `asm` target makes an executable for the machine that builds it by generating machine code directly or by generating and assembling assembly, without emitting C or invoking a C compiler (`[target.asm]`). The supported platforms are macOS on arm64 and Linux on x86_64 with glibc, the platforms for which the compiler is released and on which the native targets are tested. On another POSIX system the native target MAY work, and it is not tested. Windows is not supported (18.1 #39). The constructs that the native and `asm` targets do not support yet are in `[target.native.unsupported]` and `[target.asm.unsupported]`, and using them is a compile error. The observable behavior of each target is in `[target.js]`, `[target.wasm]`, `[target.native]` and `[target.asm]`.
 
 The JS target assumes a host that runs on a server: Node 22 or later, or Bun 1.4.3 or later. Browsers are not a target. The platform handlers (15.2) do not specify how they behave in a browser.
 
@@ -59,16 +59,16 @@ The following points are implementation-defined, and programs MUST NOT depend on
 
 Informative.
 
-| Item | JS | WASM | C |
-|---|---|---|---|
-| Pure functions | Ordinary functions | Ordinary functions | Ordinary functions |
-| fn operations | Pass the handler as an argument and call it directly | Same | Same |
-| Functions that reach a suspend fn | Converted to generators | Converted to state machines. Replaced once Stack Switching becomes available | Converted to state machines (emitted from the same low-level IR as WASM) |
-| Functions with a polymorphic R (`R(f)` of `List.map`) | The original function is kept as non-suspending output, and a separate "suspending copy" (`List.map$suspend8`) is emitted for calls that pass a suspending function (specialization) | Monomorphized together with generics | Same |
-| Function values | Take the evidence table as their last argument whatever their R, so a value with a smaller R is called the same way as one with a larger R, also inside a list or a tuple. A function whose R needs no table is passed as a value through an entry that takes the table and ignores it; a direct call passes no table | Same | Same |
-| Async and `Io` | Have no handler value, so they are not put in the evidence table. main and test functions whose R has only them are called with no arguments | Same | Same |
-| Errors | Returned as return values | Same | Same |
-| defect | An exception of a dedicated class | Propagated explicitly through return values (no exceptions) | Same |
-| Memory management | The host's GC | Reference counting in linear memory (Perceus style) | Reference counting (Perceus style) |
-| `Array.set` (`[api.std.array]`) | Copies | Updates in place when the reference count of the argument is 1 | Same as WASM |
-| Runtime | The compiler writes it to the output directory | Linked into the emitted module | Compiled as C source together with the output |
+| Item | JS | WASM | C (`native`) | Direct (`asm`) |
+|---|---|---|---|---|
+| Pure functions | Ordinary functions | Ordinary functions | Ordinary functions | Direct machine-code or assembly functions |
+| fn operations | Pass the handler as an argument and call it directly | Same | Same | Same |
+| Functions that reach a suspend fn | Converted to generators | Converted to state machines. Replaced once Stack Switching becomes available | Converted to state machines (emitted from the same low-level IR as WASM) | Same |
+| Functions with a polymorphic R (`R(f)` of `List.map`) | The original function is kept as non-suspending output, and a separate "suspending copy" (`List.map$suspend8`) is emitted for calls that pass a suspending function (specialization) | Monomorphized together with generics | Same | Same |
+| Function values | Take the evidence table as their last argument whatever their R, so a value with a smaller R is called the same way as one with a larger R, also inside a list or a tuple. A function whose R needs no table is passed as a value through an entry that takes the table and ignores it; a direct call passes no table | Same | Same | Same |
+| Async and `Io` | Have no handler value, so they are not put in the evidence table. main and test functions whose R has only them are called with no arguments | Same | Same | Same |
+| Errors | Returned as return values | Same | Same | Same |
+| defect | An exception of a dedicated class | Propagated explicitly through return values (no exceptions) | Same | Same |
+| Memory management | The host's GC | Reference counting in linear memory (Perceus style) | Reference counting (Perceus style) | Reference counting (Perceus style) |
+| `Array.set` (`[api.std.array]`) | Copies | Updates in place when the reference count of the argument is 1 | Same as WASM | Same as WASM |
+| Runtime | The compiler writes it to the output directory | Linked into the emitted module | Compiled as C source together with the output | Emitted or linked directly into the executable without a C compiler |
