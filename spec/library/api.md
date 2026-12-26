@@ -968,7 +968,7 @@ The platform layer and the test layer (`[lib.layers]`). A file has one sequence 
 | `list_directory` | `suspend fn list_directory(path: String) -> List[String] fails FileNotFound \| FileAccessDenied \| NotADirectory \| FileSystemFailure` | Only the names, sorted by name (lexicographic order of code points) |
 | `create_directory` | `suspend fn create_directory(path: String) -> () fails FileAccessDenied \| NotADirectory \| FileSystemFailure` | Also creates the parents. Does nothing if the directory already exists. NotADirectory if a file is at that path or along the way |
 | `remove` | `suspend fn remove(path: String) -> () fails FileNotFound \| FileAccessDenied \| DirectoryNotEmpty \| FileSystemFailure` | Deletes a file or an empty directory |
-| `SystemFileSystem` | `handler SystemFileSystem: FileSystem` | `node:fs/promises` on JS. On native, it calls the POSIX functions synchronously inside an external function and completes immediately (other fibers are also stopped during reads and writes). Has no state |
+| `SystemFileSystem` | `handler SystemFileSystem: FileSystem` | `node:fs/promises` on JS. On native, POSIX calls are synchronous, so other fibers wait during I/O. After a byte write, the caller may resume on a later turn of the event loop. Uses the preopened working directory on WASM (`[target.wasm.external]`) |
 | `TestFiles` | `opaque type TestFiles` | The files and directories of TestFileSystem |
 | `test_files` | `test_files(texts: List[(String, String)]) -> TestFiles` | Starts with no files and adds the pairs in order, encoding each text as UTF-8 |
 | `add_bytes` | `add_bytes(files: TestFiles, path: String, data: Bytes) -> TestFiles` | Adds or replaces a file and creates its ancestors |
