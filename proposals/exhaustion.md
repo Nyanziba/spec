@@ -8,6 +8,7 @@ requires: [generator, handler-field-capability]
 related: [host-side-effects]
 pr: 61
 decided: 2026-12-26
+implementation: emela-lang/emela#1265
 ---
 
 # Exhaustion and the order of tasks, without the event loop of the host
