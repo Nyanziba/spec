@@ -1,7 +1,7 @@
 ---
 title: Generators, for, and handlers without resume
 authors: [Alliana]
-status: accepted
+status: implemented
 issue: emela-lang/spec#46
 touches: [diag.list, glossary.context, glossary.terms, grammar.lex, grammar.decl, grammar.expr, intro.premises, kw, kw.reserved, kw.future, kw.non-keyword, kw.annotation, module.resolution, fn.loop, error.defect, effect.decl, effect.use, effect.handler, effect.async, effect.host, type.rules, trait.builtin, task, task.group, ext.call, ext.c-host, dyn.suspend, dyn.memory, lib.layers, open.list, target.unspecified, target.js.abort, fmt.block, lsp.completion, lsp.code-action, cmd.test.outcome, api.std.generator (new), api.std.seq (new)]
 requires: [handler-field-capability, host-side-effects]
