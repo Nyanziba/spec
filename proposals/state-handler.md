@@ -1,11 +1,13 @@
 ---
 title: State as an item of a with
 authors: [somnicattus]
-status: draft
+status: accepted
 issue:
 touches: [effect.state, effect.decl, module.resolution, trait.builtin, dyn.memory, lib.layers, api.std.state, api.std.console, api.std.http, api.test-handlers, open.next]
 requires: []
 related: [generic-handler, item-parentheses]
+pr: 54
+decided: 2026-12-27
 ---
 
 # State as an item of a with
@@ -170,3 +172,7 @@ fn waits() {
 - Effekt: a local mutable variable (`var x = 0`) lives as long as its scope, and a variable allocated in a named region (`region r { var x in r = 0 }`) lives as long as the region.
 
 ## Open questions
+
+## Decision
+
+Adopted by Allianaab2m without the approvals of two members of the Core team.
