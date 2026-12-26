@@ -39,16 +39,22 @@ No language syntax changes.
 - `asm` is added as a fourth build target alongside `js`, `wasm`, and `native`. Like `native`, it is a Tier 2 target: it MUST satisfy every rule in Chapter 16 (`[target.number]`, `[target.string]`, `[target.tail-call]`) and Chapter 14 (`[dyn]`), and pass the conformance test suite for supported constructs, while new features MAY arrive later than on Tier 1.
 - The `asm` target makes a native executable for the machine that runs the compiler by generating machine code directly, or by generating assembly and assembling it into an executable, without emitting C or invoking a C compiler.
 - `EMELA_CC` and `EMELA_CC_ARGS` are not read by the `asm` target.
-- Supported initial platforms match `[target.native]`: macOS on arm64 and Linux on x86_64. Cross-compiling for another OS or CPU is not part of this proposal.
+- Supported platforms for `asm` are:
+  - Linux on x86_64
+  - Linux on aarch64 (including 64-bit ARM single-board computers such as Raspberry Pi 4, Raspberry Pi 5, and Orange Pi)
+  - macOS on arm64
+  - Windows on x86_64
+- The observable executable file is `main` on Linux and macOS, and `main.exe` on Windows.
+- Emela source remains platform-independent; the same program MUST produce the same observable results across all supported platforms.
 - Arithmetic, overflow, division by zero, `INT_MIN / -1`, shift-count bounds, Float conversions and formatting, string grapheme/code-point semantics, strict left-to-right evaluation, self tail-call optimization, `with`/`init`/`release` unwinding, and defect propagation MUST match `[target]` and `[dyn]`.
-- Memory representation, register allocation, instruction selection, calling conventions, and intermediate files (such as emitted assembly text or object files) are implementation-defined (`[target.unspecified]`).
+- Memory representation, register allocation, instruction selection, calling conventions, executable container format (ELF, Mach-O, PE), and intermediate files (such as emitted assembly text or object files) are implementation-defined (`[target.unspecified]`).
 
 #### Output and running (`[target.asm.output]`, `[target.asm.run]`)
 
 - The default output directory is `target/emela/asm` for `emela build` and `emela run`, and `target/emela/test-asm` for `emela test`. `--out-dir` overrides it.
-- The observable output file in the output directory is the executable `main`. Any intermediate assembly or object files written beside it are implementation-defined.
+- The observable output file in the output directory is the executable `main` (`main.exe` on Windows). Any intermediate assembly or object files written beside it are implementation-defined.
 - If the entry point has no `main`, `emela build --target asm` produces an executable that does nothing and exits with code 0.
-- `emela run --target asm` runs `main` with the arguments after `--` (`Args.list` returns `argv[1]` and after), inherits standard input, ignores `SIGPIPE` (unwinding with exit code 141 on a write to closed standard output and discarding writes to closed standard error), flushes standard output and standard error before exiting with `ExitCode`, prints `error: <value>` (exit 1) or `defect: <message>` (exit 101) to standard error, and supports `EMELA_LEAK_CHECK` (exit 99 when live allocations remain).
+- `emela run --target asm` runs the executable with the arguments after `--` (`Args.list` returns the program arguments after the executable name), inherits standard input, handles writes to a closed standard output by unwinding and exiting with exit code 141 without writing to standard error (ignoring `SIGPIPE` on POSIX platforms and handling broken-pipe errors on Windows), discards writes to a closed standard error, flushes standard output and standard error before exiting with `ExitCode`, prints `error: <value>` (exit 1) or `defect: <message>` (exit 101) to standard error, and supports `EMELA_LEAK_CHECK` (exit 99 when live allocations remain).
 - `emela test --target asm` runs the selected test functions in order in one process, with the same reporter formats and exit codes as `[cmd.test]`.
 
 #### External functions, exports, and unsupported constructs (`[target.asm.external]`, `[target.asm.unsupported]`, `[ext.decl]`)
@@ -63,7 +69,7 @@ No language syntax changes.
 #### Tooling (`[cmd.build]`, `[cmd.doctor]`, `[cmd.compiler]`, `[cmd.test.target]`, `[cmd.test.out-dir]`)
 
 - `emela doctor` lists `asm` after `wasm`. When the target emits machine code directly with no external toolchain, `programs` is empty and the target passes without external dependencies.
-- `emela compiler emit --target asm` writes the output to `output.dir` with `target: "asm"`, `entry: "main"`, `cc: null`, `wasmtime: null`, and `packages: null`.
+- `emela compiler emit --target asm` writes the output to `output.dir` with `target: "asm"`, `entry: "main"` (`"main.exe"` on Windows), `cc: null`, `wasmtime: null`, and `packages: null`.
 
 ### Typing rules
 
@@ -86,7 +92,7 @@ Additive change. Existing programs, `Pome.toml` manifests, and builds targeting 
 
 - CLI argument parsing (`emela-cli`) and manifest parsing (`emela-driver`): accept `asm` in `--target`, `[build].target`, and `[pome].targets`, and configure `target/emela/asm` and `target/emela/test-asm`.
 - `emela-driver`: wire reachability checks (E5001, E5203), `emela doctor`, and `emela compiler emit` for `asm`.
-- Code generation backend: lower the low-level IR directly to x86_64 (ELF on Linux) and arm64 (Mach-O on macOS) machine code or assembly, paired with the target runtime. An experimental compiler prototype generating machine code directly in pure Emela is under development externally and will validate the encoding, runtime ABI, and parity tests.
+- Code generation backend: lower the low-level IR directly to machine code or assembly for Linux x86_64 (ELF), Linux aarch64 (ELF, targeting 64-bit ARM devices such as Raspberry Pi 4/5 and Orange Pi), macOS arm64 (Mach-O), and Windows x86_64 (PE), paired with the target runtime. An experimental compiler prototype generating machine code directly in pure Emela is under development externally and will validate the encoding, runtime ABI, and parity tests.
 - Parity tests: run the pure-language and `dbg` test suite (`crates/emela-driver/tests/parity.rs`) against `asm` to verify identical observable behavior across `js`, `wasm`, `native`, and `asm`.
 
 ## Alternatives
@@ -105,10 +111,11 @@ Additive change. Existing programs, `Pome.toml` manifests, and builds targeting 
 
 - **Target name**: Should the build target be named `asm`, `machine`, `direct`, or exposed as a backend mode of `native` (for example, when no C host files are present)?
 - **Direct machine code vs assembly text**: Should the specification promise only the executable `main` (making direct machine-code emission vs emitting `.s` and running an assembler implementation-defined), or should it also define an observable assembly output file or flag (such as `--emit-asm`)?
-- **External assembler / linker and `emela doctor`**: On macOS arm64, executables must be linked against `libSystem` and ad-hoc signed, whereas on Linux x86_64 direct ELF emission with kernel system calls needs no external tool. Should the `asm` target require zero external tools on all supported platforms, or permit invoking a system linker/signer (and report it in `emela doctor`)?
+- **OS interface, external linker/signer, and `emela doctor`**: Linux x86_64 and Linux aarch64 can emit ELF executables using Linux system calls directly without a C library or external linker, Windows x86_64 can emit PE executables importing Win32 system DLLs (such as `kernel32.dll`) directly without a C compiler, and macOS arm64 requires linking `libSystem` and ad-hoc signing. Should the `asm` target require zero external tools on all supported platforms, or permit invoking a platform linker/signer where required by the OS (and report it in `emela doctor`)?
 - **Experimental gating**: Should `--target asm` start behind an experimental feature flag (`[intro.experimental]`) before becoming a stable build target?
 - **User `@external` and `@export`**: Should user `@external` remain unsupported (E5001) on `asm`, or should `asm` support link-time C ABI symbols (`@external(c, "name")` without `.c` files) or a dedicated low-level `@external` language? Should `@export` have a dedicated diagnostic code while unsupported?
 - **Integrating a pure-Emela backend**: If the direct machine-code / assembler backend is implemented in pure Emela rather than as a Rust crate in `emela-lang/emela`, how should `emela build --target asm` and `emela compiler emit` interface with it?
-- **Cross-compilation**: Should `asm` remain host-only in its initial version (matching `[target.native]`), or allow choosing a target architecture and OS?
+- **Cross-compilation**: Because direct machine-code emission does not depend on a host C compiler or C headers, building for Linux aarch64 (such as Raspberry Pi 4/5 and Orange Pi) or Windows x86_64 from another host machine is feasible. Should `asm` start host-only (matching `[target.native]`), or add an option to select the target OS and CPU architecture?
+- **Windows-specific runtime details**: On Windows x86_64, command-line argument splitting, UTF-16 console/filesystem path conversion, and exit-code / broken-pipe behavior need to align with `[api.std.process]` and `[api.std.file-system]`. Which details belong in `[target.asm]` versus shared platform rules when Windows support arrives?
 
 ## Decision

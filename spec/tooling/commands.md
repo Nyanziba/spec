@@ -11,7 +11,7 @@ This appendix defines the externally visible behavior of the `emela` command. `e
 - `EMELA_NODE` is deprecated. When it is read, W9101 is reported, also when `EMELA_JS_HOST` is set and takes precedence. It is read until the minor version after the one that deprecates it.
 - For `js`, before starting the program, the command reads the version of the JS host by starting it with `--input-type=module -e` and a module that writes `bun <process.versions.bun>` when `process.versions.bun` is defined, and `node <process.versions.node>` otherwise. A host that wrote `bun` is Bun, and is compared with the minimum version of Bun that `[target]` requires; a host that wrote `node` is compared with the minimum version of Node. When the version is older than the minimum, it is E9101 and the program is not started: the message is ``` `<executable>` is <Host> <version>, but target `js` needs <Host> <minimum> or later ```, with the note `install Node.js 22 or later or Bun 1.4.3 or later, or set EMELA_JS_HOST to a newer JS host`. `<executable>` is the command of the JS host, `<Host>` is `Node` or `Bun`, `<version>` is the version written by the host, and `<minimum>` is the minimum that `[target]` gives for that host. If the version cannot be read, including when the host cannot be started, the program is started. The same check is made by `emela test` (`[cmd.test]`).
 - For `native`, the command writes the executable `main` and the header `emela.h` to the output directory, with other implementation-defined files (`[target.native.output]`). The C compiler is chosen as in `[target.native.cc]` (E9101, E9103).
-- For `asm`, the command writes the executable `main` to the output directory directly, without invoking a C compiler (`[target.asm.output]`).
+- For `asm`, the command writes the executable `main` (`main.exe` on Windows) to the output directory directly, without invoking a C compiler (`[target.asm.output]`).
 - `build` and `run` take the flag `--profile`, which makes a profiling build, and for `run` runs the program under a sampling profiler (`[cmd.profile]`). `check` does not take it.
 - The exit code is as follows.
   - 1 if the diagnostics include an error. 0 if there are only warnings.
@@ -45,7 +45,7 @@ JS output:
 Starting the program:
 
 - Before starting the program, `run` writes one line ``running `<command>` `` to standard error, for every build target. The line comes after the diagnostics and before any output of the program. It is not written when the program is not started (an error in the diagnostics, the JS host too old (E9101), or wasmtime too old (E9101)). When the command is written but cannot be started (the JS host or the executable not found), the diagnostic about it follows the line.
-- `<command>` is the program that is started followed by its arguments, separated by single spaces: the JS host with its options for `js`, the executable `main` for `native` and `asm`, and wasmtime with its options for `wasm` (`[target.wasm.output]`), each followed by the arguments after `--`.
+- `<command>` is the program that is started followed by its arguments, separated by single spaces: the JS host with its options for `js`, the executable `main` for `native` and `asm` (`main.exe` on Windows for `asm`), and wasmtime with its options for `wasm` (`[target.wasm.output]`), each followed by the arguments after `--`.
 - Each word is written as is when it is not empty and consists only of ASCII letters, digits and the characters `-_./=:@%+,`. Otherwise it is enclosed in single quotes, and each `'` inside it is written as `'\''`. Pasting the line into a POSIX shell starts the same command.
 - For `js`, the command is the JS host followed by the path of `main.mjs`, or of `serve.mjs` for an HTTP service (``running `node target/emela/js/main.mjs` ``).
 
@@ -218,7 +218,7 @@ Output of `emit`:
   |---|---|
   | `target` | The build target |
   | `dir` | The output directory |
-  | `entry` | The file that a host is started with: for `js`, the module that `emela run` passes to the JS host (`serve.mjs` for an HTTP service), or with `--tests` the launcher module that `emela test` passes (`[cmd.test.out-dir]`); for `wasm`, `main.wasm`; for `asm`, the executable `main` (`[target.asm.output]`); null for `native`, whose program is `cc.executable` |
+  | `entry` | The file that a host is started with: for `js`, the module that `emela run` passes to the JS host (`serve.mjs` for an HTTP service), or with `--tests` the launcher module that `emela test` passes (`[cmd.test.out-dir]`); for `wasm`, `main.wasm`; for `asm`, the executable `main` (`main.exe` on Windows, `[target.asm.output]`); null for `native`, whose program is `cc.executable` |
   | `files` | Every file written |
   | `packages` | For `js`, the packages that the JS output imports, without the modules of the host (`node:`); null for the other targets |
   | `http_service` | Whether the program is an HTTP service (`[lib.http-service]`) |
