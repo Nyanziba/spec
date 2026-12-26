@@ -8,6 +8,7 @@ requires: []
 related: [generic-handler, item-parentheses]
 pr: 54
 decided: 2026-12-27
+implementation: emela-lang/emela#1309
 ---
 
 # State as an item of a with
