@@ -8,6 +8,7 @@ requires: [generator, exhaustion]
 related: [handler-field-capability, host-side-effects]
 pr: 62
 decided: 2026-12-26
+implementation: emela-lang/emela#1272
 ---
 
 # Tasks and Queue, without Async and Deferred
