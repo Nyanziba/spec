@@ -10,13 +10,17 @@ This section defines what can be observed about the component emitted with `--ta
 - `main.wasm` is a WASI 0.3 component.
   - When the program is an HTTP service (`[lib.http-service]`), `main.wasm` is a component of the world `wasi:http/service@0.3.0`. It exports `wasi:http/handler@0.3.0` and does not export `wasi:cli/run@0.3.0`. A request without a scheme has the scheme `http`, and one without an authority has an empty authority (`[lib.http-service]`). The tasks started with Spawn run after `handle` has returned the response, in the same call. While they run, the instance is held, and the next call of `handle` waits for them.
   - Otherwise it exports the interface `wasi:cli/run@0.3.0`, whose `run` calls `pub fn main` of the entry module. If the entry module has no `main`, `run` does nothing and returns.
-- The component always imports `wasi:cli/stdout@0.3.0`, `wasi:cli/stderr@0.3.0` and `wasi:cli/exit@0.3.0`. The other host functions it imports depend on what the entry reaches (`[target.wasm.external]`).
-  - `wasi:cli/environment@0.3.0`, `wasi:random/random@0.3.0` and `wasi:clocks/system-clock@0.3.0` for the host functions of `Std.Env` or `Std.Process`, `Std.Random` and `Std.Clock` that use them, respectively.
+- The component always imports `wasi:cli/stdout@0.3.0`, `wasi:cli/stderr@0.3.0` and `wasi:cli/exit@0.3.0`. For host calls it imports the following interfaces, each only when the entry reaches an operation that uses it (`[target.wasm.external]`).
+  - `wasi:cli/environment@0.3.0` for `SystemEnv` and for `SystemArgs` when it reads the host's arguments (`[api.std.process]`).
+  - `wasi:random/random@0.3.0` for `SystemRandom`.
+  - `wasi:clocks/system-clock@0.3.0` for `SystemClock.now`.
   - `wasi:clocks/monotonic-clock@0.3.0` for `SystemClock.sleep`.
   - `wasi:filesystem/types@0.3.0` and `wasi:filesystem/preopens@0.3.0` for the operations of `SystemFileSystem`.
   - `wasi:sockets/types@0.3.0` and `wasi:sockets/ip-name-lookup@0.3.0` for the operations of `SystemTcp`. `SystemTcp.upgrade_tls` also uses `wasi:random/random@0.3.0` and `wasi:clocks/system-clock@0.3.0`.
-  - An HTTP service also imports `wasi:http/types@0.3.0`.
-- Apart from the interfaces needed for the types in those signatures, the component imports nothing else. Standard output and standard error are each written through one stream passed to `write-via-stream`, and an exit code other than 0, including one that `main` returns as an `ExitCode` (`[dyn.error]`), is passed with `exit-with-code`. The output of `dbg` is written to standard error.
+- Opening `Platform` or `Process` does not by itself add any imports. If the only `sleep` the entry reaches is `TestClock.sleep`, the component does not import `wasi:clocks/monotonic-clock@0.3.0`.
+- An HTTP service also imports `wasi:http/types@0.3.0`.
+- The signatures of these interfaces can refer to types from other interfaces. For example, `wasi:filesystem/types@0.3.0` uses `instant` from `wasi:clocks/system-clock@0.3.0` even when the entry never reaches `SystemClock.now`. Apart from the interfaces needed for the types in those signatures, the component imports nothing else.
+- Standard output and standard error are each written through one stream passed to `write-via-stream`, and an exit code other than 0, including one that `main` returns as an `ExitCode` (`[dyn.error]`), is passed with `exit-with-code`. The output of `dbg` is written to standard error.
 - The bytes of a write are handed to the host before the write returns. If the host stops reading a stream, later writes to it are dropped without an error.
 
 ## 16.8.2 Running `[target.wasm.run]`
@@ -46,11 +50,15 @@ This section defines what can be observed about the component emitted with `--ta
   | `SystemRandom` (`int`, `float`) | `get-random-u64` of `wasi:random/random@0.3.0`. `int` is the low 32 bits as a signed integer; `float` is the top 53 bits times 2^-53, in `[0, 1)` |
   | `SystemClock` (`now`) | `now` of `wasi:clocks/system-clock@0.3.0`. Unix epoch milliseconds, `seconds * 1000 + nanoseconds / 1_000_000` with the division truncated |
   | `SystemClock` (`sleep`) | `wait-for` of `wasi:clocks/monotonic-clock@0.3.0`. The wait is in nanoseconds, `ms * 1_000_000` for positive `ms` and zero otherwise |
-  | `SystemFileSystem` | `get-directories` of `wasi:filesystem/preopens@0.3.0` and the descriptor operations of `wasi:filesystem/types@0.3.0`. Paths are relative to the first preopened directory (`[api.std.file-system]`) |
+  | `SystemFileSystem` | `get-directories` of `wasi:filesystem/preopens@0.3.0` and the descriptor operations of `wasi:filesystem/types@0.3.0` |
   | `SystemTcp` (`connect`) | `resolve-addresses` of `wasi:sockets/ip-name-lookup@0.3.0`, then `create` and `connect` of `tcp-socket` in `wasi:sockets/types@0.3.0`, for each address in the order resolved, until one connects. No address is HostNotFound; every address refusing is ConnectionRefused |
   | `SystemTcp` (`read`, `write`, `close`) | The stream returned by `receive` and the stream passed to `send` of `tcp-socket`. `close` drops both streams and the socket |
   | `SystemTcp` (`upgrade_tls`) | None for TLS itself. The TLS handshake and records are computed inside the component, by the TLS implementation bundled with emela, and the bytes go through the streams of `tcp-socket` above. It uses `get-random-bytes` of `wasi:random/random@0.3.0` and `now` of `wasi:clocks/system-clock@0.3.0`, the latter for the validity period of certificates |
 
+- `SystemFileSystem` calls `get-directories` on the first file operation. If the list is nonempty, it uses the first preopened directory as the sandbox root for the rest of the run without calling `get-directories` again. If the list is empty, `exists` and `is_directory` return `False`, every other operation fails with `FileSystemFailure`, and the next operation calls `get-directories` again.
+- Paths are relative to the sandbox root. WASI denies a path beginning with `/` even if it names a file inside the root. It also denies following a symbolic link to an absolute path or leaving the root through `..` or a symbolic link. In these cases (`not-permitted`), `exists` and `is_directory` return `False` and other operations fail with `FileAccessDenied`. When the last path component is a symbolic link, `remove` deletes the link itself without following it (`[api.std.file-system]`).
+- As an exception to `[api.std.file-system]`, the `message` of every `FileSystemFailure` raised by `SystemFileSystem` on WASM is `""`.
+- Other tasks in the same launch are not guaranteed to make progress during a `SystemFileSystem` operation.
 - On WASM, `SystemRoots` of `Std.Tcp` is the set of root certificates bundled with emela, which is the list of certificate authorities trusted by Mozilla at the release of that version of emela. The roots that the operating system trusts are not read.
 - An `@export(wasm, ...)` written by a user is a compile error with no code: `` exported function `f` has a `wasm` export, which the WASI 0.3 component target does not support yet ``. The entry adapters of the bundled `Std` are exposed by the runtime.
 - `SystemStdin` and the client of `Std.Http` (`SystemHttp`) are not available on WASM yet. The entry adapter `Http.serve` is (`[lib.http-service]`).
