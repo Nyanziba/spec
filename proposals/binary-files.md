@@ -79,7 +79,7 @@ No new rules. A function that only reads bytes never has to handle `InvalidText`
 
 ## Diagnostics
 
-- [x] No new diagnostics. A handler missing the operations is E4001 (`[diag.list]`).
+- No new diagnostics. A handler missing the operations is E4001 (`[diag.list]`).
 
 ## Compatibility
 
@@ -88,6 +88,7 @@ This is a breaking change for a minor release, proposed for 0.30.0 on JS, WASM a
 - A user-defined handler of `FileSystem` must implement the three operations. The proposed change to handler bodies in [emela#1208](https://github.com/emela-lang/emela/pull/1208) would also require users to edit their handlers. If both changes are adopted, releasing them together would allow one migration.
 - A program that constructs, matches or reads the fields of the old record must change. Replace `TestFiles(files: pairs, directories: [])` with `FileSystem.test_files(pairs)`. Add an empty directory with `.add_directory("d")`. To check a file use `after.text(path)` or `after.bytes(path)`. To check the entire state compare it with a state built by the same functions.
 - A survey of Emela sources on the default branches of 33 public repositories found no user-defined handler of `FileSystem`. Two test files in [btemel](https://github.com/Nyanziba/btemel) constructed `TestFiles`. This does not cover private code or other branches. The bundled tests and the notes example also need the migration.
+- In the WASM prototype, `read_text` also fails with `FileSystemFailure` when it detects a size above 2,147,483,647 bytes before allocating the buffer. The previous WASM implementation could not fit both the input and its UTF-8 copy in memory at that size.
 
 ## Implementation
 
@@ -97,7 +98,7 @@ This is a breaking change for a minor release, proposed for 0.30.0 on JS, WASM a
 
 ## Alternatives
 
-- **A separate effect for binary files.** This preserves user handlers. It also lets `with Process, TestFileSystem` replace only the text operations, so a call that reads bytes could still reach the real disk. The choice of a handler for one path should cover both views. A separate `Files` effect remains an alternative if preserving handlers takes precedence.
+- **A separate effect for binary files.** This preserves user handlers. It also lets `with Process(), TestFileSystem` replace only the text operations, so a call that reads bytes could still reach the real disk. The choice of a handler for one path should cover both views. A separate `Files` effect remains an alternative if preserving handlers takes precedence.
 - **Keep the record and add a second list of files.** A path could then name different contents in the two lists. Adding a field also breaks constructors and exhaustive patterns. An opaque state leaves its representation free to change.
 - **Accept an enum of file and directory entries.** It makes initial states concise but adding an entry kind can break exhaustive matches. Functions allow new ways to build the same state.
 - **Leave the effect unchanged.** [stdout-stderr](stdout-stderr.md) avoided adding operations to `Console` and [std-process](std-process.md) avoided adding `args` to `Env`. Both considered existing handlers and the ability to replace operations independently. [The discussion of file locks](https://github.com/emela-lang/emela/issues/616#issuecomment-6922229445) makes the same compatibility point. Here, replacing text and byte access independently is precisely what can split a single file in two.

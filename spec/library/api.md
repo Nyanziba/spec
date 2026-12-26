@@ -948,7 +948,7 @@ pub fn read_exact(conn: Connection, n: Int) -> Bytes fails ConnectionClosed | Tc
 - Tcp is not Immediate (`[type.effect-bound]`), so it cannot be used inside the callback of an external function.
 - `SystemTcp` requires the host kind ProcessHost (`[effect.host-kind]`): a page of a web browser has no TCP. It uses `node:net` and `node:tls` on JS. On native it resolves names with `getaddrinfo` on another thread and waits on non-blocking sockets with `em_on_readable` and `em_on_writable` (`[ext.c-host]`). On WASM it uses `wasi:sockets@0.3.0`, and performs TLS inside the component (`[target.wasm.external]`). `upgrade_tls` has no native implementation yet, and calling it on native is a compile error (E5001).
 
-impl (`[trait.derive]`): Every error has `derive Show`. Its contents are shown when it reaches main or a test (`[dyn.error]`).
+impl (`[trait.derive]`): Every error has `derive Show` (their contents are shown when they reach main or a test; `[dyn.error]`).
 
 ### Std.FileSystem (`std/file_system.emel`, `std/file_system.mjs`, `std/file_system.c`) `[api.std.file-system]`
 
