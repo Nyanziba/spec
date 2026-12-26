@@ -8,6 +8,7 @@ requires: []
 related: [handler-member-gaps, handler-member-gaps-2, capability-identity]
 pr: 58
 decided: 2026-12-26
+implementation: emela-lang/emela#1257
 ---
 
 # The capabilities given to a handler are in the R of the with that opens it
