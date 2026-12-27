@@ -74,9 +74,12 @@ The rules in `[trait.transferable]` let the compiler decide from the type alone.
 - Reject other opaque types, even in their defining module. This prevents their private representation from becoming an implicit public promise.
 - Use an ordinary type parameter's bounds, including supertraits. A single error value qualifies if its fields do. An error set cannot carry the bound.
 
+The check takes place after inferring the types of the group and before generalization (`[type.inference]`). Consider `fn alias() { keep }`. Generalizing the unknown argument of `keep` without its bound would let `alias()(f)` pass a function `f` to `keep`. The experiment requires enough information to check the bound at the reference. The author can write `fn alias[A: Transferable]() -> fn(A) -> A { keep }` to preserve polymorphism. A local binding of `keep` followed by an application to an `Int` in the same body needs no annotation.
+
 ## Diagnostics
 
 - E3302 at the reference when the instantiated type fails the bound. In the second example, report ``type `Envelope` does not implement `Transferable` `` and identify `Envelope.job` and the function value in a note. A `derive Transferable` is also E3302.
+- For an undetermined type in this check, E3302 suggests a type annotation or a bounded parameter.
 - E3312 for an explicit `impl` of the built-in trait. No user declaration can override the structural rule.
 - E4408 for the bound on an error set or effect set parameter.
 - The experimental feature note follows `[intro.experimental]`. With the feature disabled the built-in name is absent, and the usual name resolution rules apply.
@@ -99,6 +102,7 @@ A separate Lean 4 model motivated checking nested fields. With a check of the ou
 - Require `Encode` and `Decode`. A user-defined conversion can discard a field or reconstruct a different value. Implementing those traits alone cannot establish separation or preservation of the original value.
 - Require a pure function. `Pure` constrains an effect set. It cannot distinguish the two payloads above, and requiring purity of the producer would exclude reading data from a device.
 - Require explicit opt-in for every data declaration. This gives an author control over a public promise. The proposed experiment instead checks transparent data automatically and leaves opaque types for a later decision.
+- Infer a `Transferable` bound when generalizing a type variable. This would accept more programs but would also require a decision about inferred bounds on constants (`[open.list]` item 57).
 
 ## Prior art
 

@@ -256,4 +256,6 @@ The following rules determine whether a type satisfies `Transferable`.
 
 The compiler checks the instantiated type at a reference, including a reference used as a value (`[trait.call]`). A failed bound is a compile error (E3302). An impl of `Transferable` is a compile error (E3312), as are `derive Transferable` (E3302) and a `Transferable` bound on a set type parameter (E4408).
 
+Check the bound before generalizing the group of definitions (`[type.inference]`). If a type variable needed for this check remains undetermined, report E3302 at the reference. This includes a requirement inherited through a supertrait. For example, `fn alias() { keep }` fails at `keep`. Both `fn alias() -> fn(Int) -> Int { keep }` and `fn alias[A: Transferable]() -> fn(A) -> A { keep }` supply enough information.
+
 `Transferable` constrains values independently of the effects used to produce them (`[type.effect-bound]`). A computation may use a capability to obtain a `Bytes`. Only the resulting value is checked when it is passed to `keep`.
