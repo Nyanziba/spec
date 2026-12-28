@@ -8,6 +8,7 @@ requires: []
 related: [loop-expression, escape-wildcard-arm, option-error-operators]
 pr: 22
 decided: 2026-12-28
+implementation: emela-lang/emela#1374
 ---
 
 # Tail position in escape arms
