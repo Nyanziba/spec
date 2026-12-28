@@ -1,11 +1,13 @@
 ---
 title: Tail position in escape arms
 authors: [somnicattus]
-status: draft
+status: accepted
 issue:
 touches: [fn.loop, diag.list]
 requires: []
 related: [loop-expression, escape-wildcard-arm, option-error-operators]
+pr: 22
+decided: 2026-12-28
 ---
 
 # Tail position in escape arms
@@ -144,3 +146,5 @@ Tail-position handler clauses in abortive exception-handling constructs — wher
 ## Open questions
 
 ## Decision
+
+Approved by Allianaab2m and kisepichu.
