@@ -8,6 +8,7 @@ requires: []
 related: [lsp-quickfixes, unused-type-parameter]
 pr: 77
 decided: 2026-12-28
+implementation: emela-lang/emela#1371
 ---
 
 # emela lint, which applies the quick fixes of the language server
