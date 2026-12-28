@@ -1,11 +1,13 @@
 ---
 title: emela lint, which applies the quick fixes of the language server
 authors: [Allianaab2m]
-status: draft
+status: accepted
 issue:
 touches: [cmd, cmd.lint (new), module.pub-signature, lsp.project, lsp.code-action, diag, diag.list]
 requires: []
 related: [lsp-quickfixes, unused-type-parameter]
+pr: 77
+decided: 2026-12-28
 ---
 
 # emela lint, which applies the quick fixes of the language server
@@ -129,3 +131,24 @@ Not surveyed.
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approvals of two members of the Core team. Approved by somnicattus.
+
+somnicattus:
+
+`04eab229` を読み，`spec/` の関連節と実装（`ide/actions.rs`・`ide/actions/quickfix.rs`）と突き合わせました．`emela fmt`・`emela check`・`emela lint` の役割分担，編集定義を `[lsp.code-action]` に集約する設計，自動・手動 quick fix の線引きともに明快で賛成です．approve します．
+
+採択を止めるものではありませんが，細かい確認点が 3 つあります（採択後や実装時でも構いません）．
+
+## 細かい点（採択を止めない）
+
+1. **戻り値の型に hidden set が現れる `pub fn` の W3003**: `[module.pub-signature]` では戻り値型を省いた `pub fn` に常に W3003 が出ますが，`[lsp.code-action]` では戻り値型に hidden set（`E(f)`・`R(f)`）が現れるときに戻り値型と `fails` を挿入しません（例: `pub fn wrap(f: fn(Int) -> Int) { |x| f(x) }`）．公開 API に書けない型を残さないため W3003 を出す（quick fix なし）のが意図どおりであれば，proposal の W3003 節で挿入されない例に hidden set も添えておくと揃います．
+2. **`[cmd.lint]` の single-file mode の範囲と `--fix` の終了条件**: `--fix` には single-file mode で指定ファイルだけ書き換える旨がありますが，lint の報告範囲の箇条書きにはプロジェクト時の扱いしかありません．また，single-file mode で `import` した別ファイルに `W1401` 等があると `emela check` はそれも報告するため，`--fix` の「自動 quick fix がなくなるまで繰り返す」は書き換え対象ファイルのものに限る形に揃えておくと曖昧さがなくなります．
+3. **複数 edit の fix と同位置の空レンジ挿入の重なり判定**: `W4401`（`(use E).op()`）・`W5001`/`E5002`・`W4001`/`E4014`（record update）は離れた 2 つの edit を持ちます．また 1 文に `(use A).x()` と `(use A).y()` が並ぶと 2 つの `W4401` が文頭の同じ位置に空レンジ挿入します．`[cmd.lint]` の重なり判定で，複数 edit の扱い（各 edit 単位か全体の範囲か）と，同位置への空レンジ挿入どうしを重なりとみなす点が読めると実装の揺れを防げそうです．
+
+## 確かめて問題がなかったこと
+
+- Motivation の `parse` の例は `emela check`（エラー・警告なし）と `emela fmt --check` を通る．
+- `[lsp.code-action]` の自動・手動の分類表は `quickfix.rs` の全 quick fix と W3003 を網羅しており，追記された E1405・W4401 も実装と一致する．
+- `refactor.rewrite` と W3003 の quick fix は重複しない．
+- `touches`・`related`・`Open questions` に問題はなく，CI（`check`・`label`）も通過している．
