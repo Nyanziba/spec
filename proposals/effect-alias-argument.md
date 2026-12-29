@@ -8,6 +8,7 @@ requires: [bind-by-name-provider]
 related: [effect-alias, capability-identity, named-item-not-by-name, remove-labels]
 pr: 100
 decided: 2026-12-30
+implementation: emela-lang/emela#1574
 ---
 
 # An effect alias as an argument
