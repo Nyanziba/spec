@@ -54,7 +54,9 @@ annot_arg    = lower_name | literal | lower_name ":" literal | qualified
 qualified    = type_name { "." type_name } "." lower_name
 
 fn_decl      = [ "pure" ] [ "suspend" ] "fn" lower_name [ type_params ]
-               "(" [ params ] ")" [ signature ] [ block ]
+               "(" [ params ] ")" [ signature ] [ contract ] [ block ]
+contract     = [ "requires" lean_clause ] { "ensures" [ lower_name ] lean_clause }   (* experimental contracts; 6.12 *)
+lean_clause  = "{" lean_text "}"                                 (* lean_text: [fn.contract] *)
 signature    = [ "->" type [ "fails" error_set ] ] [ "uses" effect_set ]
 params       = param { "," param }
 param        = "self" | { annotation } lower_name [ ":" type ]   (* `@borrowed`; 12.4 *)
@@ -109,6 +111,7 @@ pat_param    = pattern [ ":" type ]                              (* 8.4, 10.2 *)
 The following restrictions apply outside the grammar.
 
 - An fn_decl without a body, and a top-level suspend fn, are allowed only when they have `@external`. A trait_item fn does not need a default implementation, and this restriction does not apply to it.
+- Experimental (`contracts`). `requires` and `ensures` are contextual keywords (3.2). The fns that can have a contract, and the extent of a lean_text, are in `[fn.contract]`.
 - `pure` is a contextual keyword (3.2). It is allowed only on an fn_decl that has `@external`, no body and no `suspend` (E5005, `[ext.decl]`).
 - `fails` and `uses` are contextual keywords (3.2). Writing `use` in the place of `uses` is a compile error (E1404), and the diagnostic shows the rewrite.
 - A `qualified` annot_arg is allowed only as the argument of `@entry`.

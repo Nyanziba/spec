@@ -58,6 +58,8 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 | capability-bound type (a type declared with `uses E`, whose values live only while a capability of E does) | capability-bound type |
 | borrowed callback (a callback passed to a `@borrowed` parameter of an external function) | borrowed callback |
 | named item (`with x = Item`) | 名前付きの項目 |
+| contract, clause (of a contract), statement (what a contract promises, as a proposition of Lean) | 契約、契約の節、命題 |
+| specification file, proof file | 仕様ファイル、証明ファイル |
 | provide by name (a with removing the name of an effect from R) | 名前で供給する |
 | widen (treating a capability in R as the name of its effect) | 広げる |
 | operation | 操作 |

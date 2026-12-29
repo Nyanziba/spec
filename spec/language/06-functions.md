@@ -370,3 +370,50 @@ fn page(user: String) -> String {
 - In a run of text, white space that contains a line break is removed at the start and at the end of the run, and becomes one space inside it. Other white space is kept. A run that is empty then is not a child. A hole with only comments (`{# comment` and a `}` on the next line) is as if it were not written: it is not a child, and the text before and after it, with the white space around it, is one run. `"`, `\` and `#` that is not followed by `{` are ordinary characters.
 - The opening and the closing tag have the same name (E1502). The names of tags and attributes are lower names, so they have no `-` and are not reserved words (`[kw.reserved]`, `[kw.future]`): `<input type="text" />` is E1503, and a parameter named `type_` is written `type_="text"`.
 - The types, E, R, the order of evaluation and the diagnostics are those of the calls. An error of an argument is reported at its attribute, and a missing argument at the element.
+
+## 6.12 Contracts `[fn.contract]`
+
+Experimental (`contracts`). A contract says what a function promises for all arguments. Its clauses are propositions of Lean 4, and `emela prove` (`[cmd.prove]`) checks a proof of each promise.
+
+```emel
+fn clamp(x: Int, low: Int, high: Int) -> Int
+  requires { low ≤ high }
+  ensures in_range { low ≤ result ∧ result ≤ high }
+  ensures unchanged { low ≤ x ∧ x ≤ high → result = x } {
+  if x < low {
+    low
+  } else if x > high {
+    high
+  } else {
+    x
+  }
+}
+```
+
+The clauses:
+
+- A contract is at most one `requires` clause followed by any number of `ensures` clauses, between the signature and the body. A second `requires` clause is a compile error (E6004).
+- An `ensures` clause can have a name. Two `ensures` clauses of one fn with the same name, or two without a name, are a compile error (E6004).
+- A contract can be written only on a top-level fn that has a body and a written return type, whose E and R are empty, and that is not a test function. On any other fn it is a compile error (E6002).
+- The text of a clause extends to the `}` that closes it. A `{` inside the text opens a brace that a `}` inside the text closes. Braces in a comment, a string literal, a character literal and a name in `«»`, by the lexical rules of Lean, do not count. Line breaks have no meaning for Emela there, and `#` does not start a comment.
+- A clause that is not closed is a compile error (E6001). So is a raw or an interpolated string literal of Lean in a clause.
+- The text is not checked further by `emela check`. `emela prove` requires it to be one Lean term of type `Prop` (E6101).
+
+The names in a clause:
+
+- Each parameter has its own name. A name that is a keyword of Lean is written in `«»` (`«from»`).
+- In an `ensures` clause, `result` is the value of the call. A parameter named `result` in a fn with an `ensures` clause is a compile error (E6003).
+- The definitions of the specification files (`[cmd.prove.files]`), the types that the translation gives (`[cmd.prove.translation]`), and the library that comes with Lean can be used. Emela functions cannot.
+
+The meaning. For all arguments for which the `requires` clause holds (for all arguments, when there is none):
+
+- The call returns a value. It ends, and it is not a defect.
+- Each `ensures` clause holds for the arguments and that value.
+
+Resource exhaustion (`[dyn.memory]`) is not covered by a contract.
+
+A contract is not part of the meaning of the program:
+
+- It is not evaluated, and no call is checked against it, neither at compile time nor at run time. A call for which the `requires` clause does not hold is evaluated as any other call.
+- It does not change the type of the fn or the output of a build.
+- That a contract is not proved is reported only by `emela prove`.

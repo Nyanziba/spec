@@ -1,6 +1,6 @@
 # Appendix B. Commands `[cmd]`
 
-This appendix defines the externally visible behavior of the `emela` command. `emela test` is in 13.4 and `[cmd.test]`, `emela pome` is in `[cmd.pome]`, `emela doctor` is in `[cmd.doctor]`, `emela lint` is in `[cmd.lint]`, and `emela compiler` is in `[cmd.compiler]`.
+This appendix defines the externally visible behavior of the `emela` command. `emela test` is in 13.4 and `[cmd.test]`, `emela pome` is in `[cmd.pome]`, `emela doctor` is in `[cmd.doctor]`, `emela lint` is in `[cmd.lint]`, `emela compiler` is in `[cmd.compiler]`, and `emela prove` (experimental) is in `[cmd.prove]`.
 
 ## emela check, build, run `[cmd.build]`
 

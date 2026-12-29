@@ -43,8 +43,9 @@ error[E2003]: duplicate module `Http.Client`
 | E3xxx | Types | E30xx types in general, E31xx calls and patterns, E32xx error types (E), E33xx traits, impls and derive |
 | E4xxx | Effects | E40xx declarations of effects and handlers, E41xx with, layers and handler members, E42xx effect labels, E43xx R, Immediate, Pure and suspension, E44xx capabilities |
 | E5xxx | External functions and targets | E50xx `@external`, E51xx `@export` and `@entry`, E52xx restrictions of a build target |
-| E6xxx to E8xxx | Reserved | |
-| E9xxx | Tools | E90xx input and output, E91xx external tools (the JS host, cc, wasmtime) |
+| E6xxx | Contracts and proofs (experimental `contracts`) | E60xx contracts, E61xx proofs |
+| E7xxx to E8xxx | Reserved | |
+| E9xxx | Tools | E90xx input and output, E91xx external tools (the JS host, cc, wasmtime, Lean) |
 
 - The last two digits number the codes within a subject, from 01.
 - When the codes of a subject reach 99, the subject continues in an unassigned subject band of the same stage, which this table then names.
@@ -263,11 +264,20 @@ The column Earlier lists the codes of the earlier bands that a code replaces; a 
 | E5202 | E0441 | An exported fn that may suspend on the native target (16.7.6) | ``exported function `f` may suspend, which target `native` does not support`` |
 | E5203 | E0442 | `@entry(Http.serve)` on the native target (`[target.native.unsupported]`) | ``HTTP services are not supported on target `native` yet`` |
 | E5204 | E0443 | The build target is `native`, and an external function reachable from the entry, or an exported fn, takes or returns a type that target `native` does not support at the boundary yet: one that contains an Array (12.4) | ``external function `rows` returns `Array[String]`, which target `native` does not support yet`` |
+| E6001 | | Experimental (`contracts`). A clause of a contract is not closed, or has a raw or an interpolated string literal of Lean (`[fn.contract]`) | `unclosed clause of a contract` |
+| E6002 | | Experimental (`contracts`). A contract on a fn that cannot have one: not a top-level fn, no body, no written return type, a test function, or an E or R that is not empty (`[fn.contract]`) | ``a function that can fail cannot have a contract`` |
+| E6003 | | Experimental (`contracts`). A parameter named `result` in a fn with an `ensures` clause (`[fn.contract]`) | ``the parameter `result` hides the result in `ensures` `` |
+| E6004 | | Experimental (`contracts`). A second `requires` clause, or two `ensures` clauses with the same name or without a name (`[fn.contract]`) | ``duplicate clause `ensures in_range` `` |
+| E6101 | | Experimental (`contracts`). A clause is not a Lean term of type `Prop` (`[fn.contract]`). The message of Lean is attached as a note | `this clause is not a proposition` |
+| E6102 | | Experimental (`contracts`). A statement is not proved (`[cmd.prove.result]`) | `` `Range.midpoint.ensures` is not proved `` |
+| E6103 | | Experimental (`contracts`). A theorem of a proof file has the name of no statement, or its type is not the statement (`[cmd.prove.files]`) | ``there is no statement `Range.clip.returns` to prove`` |
+| E6104 | | Experimental (`contracts`). A statement or its proof depends on an axiom that is not allowed (`[cmd.prove.result]`) | ``the proof of `Range.clamp.ensures` depends on the axiom `sorryAx` `` |
+| E6105 | | Experimental (`contracts`). Lean reports an error in a specification file or a proof file, or a specification file imports a proof file (`[cmd.prove.files]`) | `` `spec/Between.lean` cannot import a proof file `` |
 | E9001 | E0901 | A path is not found | ``path `app` not found`` |
 | E9002 | E0902 | A file or directory cannot be read | ``cannot read `src/a.emel`: permission denied`` |
 | E9003 | E0903 | Output cannot be written | ``cannot write `target/emela/js/main.mjs` `` |
 | W9001 | W0901 | In `emela pome publish`, the version bump is too small for the changes to the public API (Appendix B) | ``removing `Quince.Router.mount` needs a new major version (v1.2.0 → v2.0.0)`` |
-| E9101 | E0904, E0907, E0909 | An external tool is not found, cannot be started, or is too old: the JS host, older than the version `[target]` requires for it with `--target js` (`[cmd.build]`); cc (Appendix B), where, when `EMELA_CC` contains whitespace, the help points to `EMELA_CC_ARGS` (`[target.native.cc]`); wasmtime, older than 49 with `--target wasm` (`[target.wasm.run]`); the profiler, with `--profile` (`[cmd.profile]`) | ``cannot start `node` `` / ``cannot start `cc` `` / ``` `wasmtime` not found ``` / ``cannot start `perf` `` |
+| E9101 | E0904, E0907, E0909 | An external tool is not found, cannot be started, or is too old: the JS host, older than the version `[target]` requires for it with `--target js` (`[cmd.build]`); cc (Appendix B), where, when `EMELA_CC` contains whitespace, the help points to `EMELA_CC_ARGS` (`[target.native.cc]`); wasmtime, older than 49 with `--target wasm` (`[target.wasm.run]`); the profiler, with `--profile` (`[cmd.profile]`); experimental (`contracts`), Lean, or another version of it than the compiler works with, in `emela prove` (`[cmd.prove]`) | ``cannot start `node` `` / ``cannot start `cc` `` / ``` `wasmtime` not found ``` / ``cannot start `perf` `` |
 | E9102 | E0906 | The JS output stage returned invalid output (an internal error of the implementation) | `invalid output from the JS backend` |
 | E9103 | E0908 | Compiling the output C failed (an error in the implementation or in the C of the host) | ``` `cc` failed to compile the output of target `native` ``` |
 | E9104 | | With `--profile`, the profiler started but failed, or the operating system did not allow it to sample the program (`[cmd.profile]`). The standard error of the profiler is attached as a note, cut off as for E9103. On Linux, when sampling is not permitted, the help names `kernel.perf_event_paranoid` | ``` `perf` failed to profile the program ``` |
