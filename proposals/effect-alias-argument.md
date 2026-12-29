@@ -1,11 +1,13 @@
 ---
 title: An effect alias as an argument
 authors: [bea4dev]
-status: draft
+status: accepted
 issue: emela-lang/spec#19
 touches: [effect.use, effect.escape, lsp.code-action, diag.list]
 requires: [bind-by-name-provider]
 related: [effect-alias, capability-identity, named-item-not-by-name, remove-labels]
+pr: 100
+decided: 2026-12-30
 ---
 
 # An effect alias as an argument
@@ -106,3 +108,5 @@ Adds a form. A program that compiles now keeps its meaning, since the argument w
 ## Open questions
 
 ## Decision
+
+Approved by Allianaab2m.
