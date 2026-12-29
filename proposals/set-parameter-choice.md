@@ -1,11 +1,13 @@
 ---
 title: Which set type parameter receives an element
 authors: [Alliana]
-status: draft
+status: accepted
 issue:
 touches: [type.rules, open.list]
 requires: []
 related: []
+pr: 139
+decided: 2026-12-30
 ---
 
 # Which set type parameter receives an element
@@ -132,3 +134,5 @@ Row polymorphism usually allows one row variable in a row, which makes this choi
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
