@@ -8,6 +8,7 @@ requires: []
 related: []
 pr: 139
 decided: 2026-12-30
+implementation: emela-lang/emela#1594
 ---
 
 # Which set type parameter receives an element
