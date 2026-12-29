@@ -8,6 +8,7 @@ requires: []
 related: [std-process, tcp, windows-release]
 pr: 39
 decided: 2026-12-29
+implementation: emela-lang/emela#1518
 ---
 
 # Std.Command, running other programs
