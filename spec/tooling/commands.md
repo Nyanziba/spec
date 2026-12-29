@@ -26,6 +26,7 @@ Experimental features:
 Build target and output directory:
 
 - `build`, `run`, and `test` select the build target with `--target <js|native|wasm|asm>`. When omitted, it is `[build].target` in `Pome.toml`, and if that is also absent, `js` (`[module.pome]`). `check` takes no build target.
+- `build`, `run`, and `test` select the runtime profile with `--runtime <embedded|standard|server>` (`[target.runtime]`). When omitted, it is `[build].runtime` in `Pome.toml`, and if that is also absent, `standard`. Selectable runtime profiles are supported on `asm` and `wasm`; passing a non-`standard` `--runtime`, setting a non-`standard` `[build].runtime`, or setting a non-empty `[build.runtime_options]` for `js` or `native` is a compile error (E2309).
 - The default output directory of `build` and `run` is `target/emela/<target>` (`target/emela/js`, `target/emela/native`, `target/emela/wasm`, `target/emela/asm`) in the project (in single-file mode, in the directory that contains the file). The default output directory of `test` is as in `[cmd.test.out-dir]`. `--out-dir` changes the output directory of `build` and `run` for every target.
 - Giving `build` or `run` a file inside the test root is a compile error (E2006, ``... is under the test root, which only check and test read``). `build` and `run` do not read the test root.
 
@@ -69,7 +70,7 @@ Running the program (JS):
 
 Diagnostics and help:
 
-- `flash`, `--board`, `--embedded-config` and the target `c-embedded` are not accepted by the command-line parser. They produce a usage error without writing build output.
+- `flash`, `--board`, `--embedded-config` and the target `c-embedded` are not accepted by the command-line parser. They produce a usage error without writing build output. They are distinct from `--runtime embedded` (`[target.runtime]`).
 - The form and destination of diagnostics are in Appendix A (`[diag]`).
 - The text of `--help` is written in English.
 
@@ -208,7 +209,7 @@ Inputs:
 Output of `emit`:
 
 - `emit` reports the diagnostics that `emela build` (with `--tests`, `emela test`) with the same options reports before it starts another program. They MAY include errors that `check` does not report.
-- `emit` writes the files that `emela build` with the same `--target` and `--out-dir` writes before it starts another program. The defaults of both options are those of `build`. For a library-only project it writes nothing, as `build` does.
+- `emit` writes the files that `emela build` with the same `--target`, `--runtime`, and `--out-dir` writes before it starts another program. The defaults and validation rules of those options are those of `build` (`[target.runtime]`). For a library-only project it writes nothing, as `build` does.
 - `--require-main` reports an entry without `main` as `emela run` does (E2009).
 - `--tests` writes the program that `emela test` writes instead, to the output directory of `[cmd.test.out-dir]` by default, on any target. `--filter <text>` selects the tests whose names contain the text (`[test.command]`). The program writes its results as in `[cmd.test.events]`.
 - `--filter` without `--tests`, and `--require-main` with `--tests`, are errors in the command-line arguments.
