@@ -1,11 +1,13 @@
 ---
 title: Markup, trees of calls in .emelx files
 authors: [bea4dev]
-status: draft
+status: accepted
 issue:
 touches: [intro.experimental, lex.source, module.name, fn.markup (new), grammar.markup (new), fmt.markup (new), lsp.capabilities, lsp.navigation, lsp.completion, target.js.module, pome.lock, diag.bands, diag.list]
 requires: []
 related: []
+pr: 106
+decided: 2026-12-29
 ---
 
 # Markup, trees of calls in .emelx files
@@ -185,3 +187,5 @@ JSX (JavaScript), RSX (Dioxus) and `view!` (Leptos) for Rust, HEEx (Elixir). In 
 ## Open questions
 
 ## Decision
+
+Approved by Allianaab2m.
