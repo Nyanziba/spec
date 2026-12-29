@@ -1,11 +1,13 @@
 ---
 title: A lint for self calls that only look like tail calls
 authors: [Alliana]
-status: draft
+status: accepted
 issue: emela-lang/emela#1551
 touches: [fn.loop, diag.list]
 requires: []
 related: [lint-command, loop-expression, escape-arm-tail-position, option-error-operators]
+pr: 121
+decided: 2026-12-30
 ---
 
 # A lint for self calls that only look like tail calls
@@ -133,3 +135,5 @@ An annotation or a call form that makes the compiler check for a tail call is co
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
