@@ -8,6 +8,7 @@ requires: []
 related: []
 pr: 106
 decided: 2026-12-29
+implementation: emela-lang/emela#1543
 ---
 
 # Markup, trees of calls in .emelx files
