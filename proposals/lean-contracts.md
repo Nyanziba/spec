@@ -106,6 +106,7 @@ Each statement has exactly one theorem. A proof tactic of the compiler looks for
 | `src/range.emel` | the program and its contracts | the author |
 | `spec/*.lean` | the definitions that contracts use | the author |
 | `proof/Range.lean` | the theorems that the tactic does not find | the author |
+| `prove.lock` | which statements are proved, and of which text | `emela prove` |
 | `target/emela/prove/` | the definitions and statements | `emela prove` |
 
 - The author does not write the statement. The type of the theorem is the statement that the command makes, so a change of the function or of its contract changes what has to be proved.
@@ -116,6 +117,10 @@ Each statement has exactly one theorem. A proof tactic of the compiler looks for
 -- spec/Between.lean
 def Spec.Between (low x high : Int32) : Prop := low ≤ x ∧ x ≤ high
 ```
+
+### A specification function
+
+A function can also be compared with a definition in `spec/`. No other clause is needed for this: `ensures { result = Spec.total items }` says that the two give the same value for all arguments.
 
 ### Typing rules
 
@@ -135,6 +140,10 @@ unproved Range.midpoint.ensures
 
 3 proved, 1 unproved
 ```
+
+Before Lean looks for proofs, the command evaluates the definitions for sample arguments. A statement that does not hold for one of them is `unproved`, and the arguments are in the diagnostic. A contract is often wrong when it is new, and an example says more than a failed proof.
+
+`emela prove --status` compares `prove.lock` with the source and needs no Lean. A statement whose function, contract or proof changed since it was proved is `stale`. So a build machine without Lean can tell that a proof has to be done again.
 
 ### What a proof does not cover
 
@@ -164,9 +173,12 @@ No program that compiles now changes. Without the feature, `requires` and `ensur
 
 - `emela-syntax` (the clauses, the lexer mode for `lean_text`), `emela-fmt`, `emela-types` (E6002 to E6004), a new crate for the translation, `emela-driver` and `emela-cli` (the command).
 - The translation starts from the Core IR before optimization. There, derives are expanded, and self tail calls are loops.
-- There is no prototype in the compiler. The form of the Lean output was tried by hand with Lean 4.37.1: `clamp`, `midpoint`, and a recursive function that counts a list. A call is a value of a type with three cases (a value, a defect, no end), so recursion needs no proof of termination to be defined. The six statements were proved with the axioms `propext`, `Classical.choice` and `Quot.sound` only.
-- In the same trial, the tactic `grind` alone proved the range of `clamp`, and did not prove the count of a recursive function until the proof said to use induction. Statements about recursion are where authors will write proofs first.
-- For `(low + high) / 2`, `bv_decide` gave the counterexample `low = 1073742027`, `high = 1073742028`. The compiler (0.29.2, js) gives `-1073741620` for it, as Lean does.
+- A prototype works on one source file, with functions of `Int` and `Bool` made of `if`, bindings, operators and calls. It is a separate program that uses the crates of the compiler and changes none of them: it takes the contracts out of the text before the compiler reads it.
+- With Lean 4.37.1 it proves both functions of this proposal without a written proof, and also `endpoint` and `valid_range` of emela-ai, where `endpoint` is `min (start + size) length` without wrapping around. The axioms are `propext`, `Classical.choice` and `Quot.sound` only.
+- emela-ai has theorems about a model of `endpoint` that was written by hand. They also prove the contract of the translated function, through a lemma that the two are equal for all arguments.
+- For `(low + high) / 2` it reports `low = 6`, `high = 2147483646`, where the result is `-1073741822`.
+- It compares the translation with the program on js, native and wasm. This check is needed: with `<` translated as `≤` on purpose, all five statements about `midpoint` and `clamp` were still proved, and only this comparison found the mistake. The tests of the implementation have to do the same for every row of `[cmd.prove.translation]`.
+- Recursion was tried by hand only. A call is a value of a type with three cases (a value, a defect, no end), so a recursive function needs no proof of termination to be defined. The tactic did not prove the count of a list until the proof said to use induction.
 
 It can be split into three pull requests: the syntax, the translation with `emela prove`, and proof files.
 
@@ -178,7 +190,8 @@ It can be split into three pull requests: the syntax, the translation with `emel
 - **A contract that only says what holds if the call returns**, with a separate mark for "returns a value". A function that never ends would then meet every contract, which a reader does not expect.
 - **Failing the build when a statement is not proved.** Every build would need Lean, and a contract could not be written before its proof.
 - **Checking clauses at run time when they are not proved.** A proposition with "for all" cannot be run, and the same program would behave differently depending on what was proved.
-- **A separate tool outside the compiler.** It would need the types and the desugared program, which only the compiler has.
+- **A separate tool outside the compiler.** This is possible, and the prototype is one: the crates of the compiler give it the desugared program. But the clauses are not Emela to the formatter, the language server and the compiler, so every file with a contract would have to go through the tool first.
+- **Writing the function in Lean and generating Emela from it.** This is what leanfran-emela does, and there is no translation of Emela to trust. The function is then maintained in Lean, and calls the runtime of the generator. The two fit together: a definition in `spec/` that is generated to Emela can be the oracle of a property test, for functions that this proposal does not cover yet.
 
 ## Prior art
 
@@ -186,6 +199,8 @@ It can be split into three pull requests: the syntax, the translation with `emel
 - Translation of a program to pure functions of a proof assistant, with proofs beside the output: Aeneas (Rust to Lean and others). Its result type has the same three cases.
 - Contracts in the source and logic in a companion file, discharged by SMT solvers: MoonBit. Its integers are unbounded in proofs, so overflow is not seen.
 - Laws beside a function, exported to Lean: Aver.
+- `requires`, `ensures` and `refines` on functions of 16 languages, translated to Lean, with random tests before the proof and a lock file that tells which proofs are stale: leanfran. The lock and the search for a counterexample come from there. It has no backend for Emela.
+- For Emela: leanfran-emela (Lean to Emela, used as a test oracle), and emela-ai and emela-web, which prove theorems about models of their functions and compare the models with the program on js, native and wasm. The comparison of the prototype comes from the last two. The models of emela-ai are partly written by hand, which this proposal replaces.
 - Contracts that become checks at run time when the solver does not decide them: Vera.
 - Specification and proof code in the language of the program: Verus, Dafny.
 
