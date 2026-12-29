@@ -1,7 +1,7 @@
 ---
 title: Function-level delegation with by in impl and handler
 authors: [somnicattus]
-status: accepted
+status: implemented
 issue:
 touches: [kw.contextual, trait.impl, effect.handler, type.rules, grammar.decl, fmt.decl, diag.list]
 requires: []
