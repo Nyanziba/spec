@@ -115,7 +115,7 @@ No changes to the type and effect system. Reachability checking for `@external` 
 - [ ] E2309 (`[diag.list]`): invalid `[build].runtime` or `[build.runtime_options]` in `Pome.toml`, or a non-`standard` runtime profile or non-empty `[build.runtime_options]` on a target other than `asm` and `wasm`. Reported by `check`, `build`, `run`, `test`, and `compiler`. (`E2308` is already assigned to a Pome appearing in both `[dependencies]` and `[dev-dependencies]`.)
 - [ ] E5203 (`[diag.list]`): apply to target `asm` as well as `native` for `@entry(Http.serve)`.
 - [ ] Codeless error for `@export(asm, ...)`: ``exported function `f` has an `asm` export, which target `asm` does not support``.
-- [ ] Whether unsupported `@export`, runtime policy violations under `[target.runtime.checks]`, or assembly-stage failures should get dedicated diagnostic codes is listed in Open questions.
+- [ ] Whether unsupported `@export`, runtime policy violations under `[target.runtime.checks]`, or assembly-stage failures should get dedicated diagnostic codes is tracked in `[open.list]` #58.
 
 ## Compatibility
 
@@ -139,7 +139,7 @@ Additive change. Existing programs, `Pome.toml` manifests, and builds targeting 
 ## Alternatives
 
 - **Replace C emission inside `--target native` immediately.** Rejected for now because `native` promises C11 compilation of user `@external(c, "./file.c", ...)` sources, `emela.h`, `EMELA_CC`, `EMELA_CC_ARGS`, and `--profile`. Switching `native` directly would either break C host sources or require embedding a C compiler. Introducing `asm` first lets the direct backend prove parity before deciding whether `native` should later adopt direct code generation when no C sources are present.
-- **Emit assembly text only and require an external C compiler (`cc`) to assemble and link.** Rejected as the target definition because requiring `cc` keeps the external C toolchain dependency that motivates a direct backend. Whether an implementation MAY invoke a platform assembler/linker internally is tracked in Open questions.
+- **Emit assembly text only and require an external C compiler (`cc`) to assemble and link.** Rejected as the target definition because requiring `cc` keeps the external C toolchain dependency that motivates a direct backend. Optional assembly inspection and future toolchain extensions are tracked in `[open.list]` #58.
 - **Compile through WebAssembly and an AOT Wasm compiler.** Rejected because the goal is direct native machine-code and assembly generation with a native runtime and without a WASI sandbox layer.
 - **Keep a single monolithic runtime per target.** Rejected because microcontroller targets and zero-heap programs need compile-time enforcement of heap, scheduler, and host-capability limits without pulling in unused runtime tables or OS allocation calls.
 
@@ -150,18 +150,5 @@ Additive change. Existing programs, `Pome.toml` manifests, and builds targeting 
 - **Tiered target stability**: Rust classifies targets by tier so that new backends can meet the same language semantics while maturing their platform coverage and tooling independently of Tier 1 targets.
 
 ## Open questions
-
-- **Target name**: Should the build target be named `asm`, `machine`, `direct`, or exposed as a backend mode of `native` (for example, when no C host files are present)?
-- **Direct machine-code emission and optional assembly inspection**: The target emits an executable binary directly (no external C compiler or external assembler). Should an optional flag (such as `--emit-asm`) also be specified to dump human-readable assembly for debugging, or should only the executable `main` (`main.exe` on Windows) be observable?
-- **OS interface and macOS dynamic `libSystem` linking**: Linux x86_64 and Linux aarch64 emit static ELF executables using Linux system calls directly, Windows x86_64 emits PE32+ executables importing Win32 system DLLs (such as `kernel32.dll`), and macOS arm64 emits Mach-O executables with an embedded SHA-256 ad-hoc `LC_CODE_SIGNATURE` so all four platforms require zero external tools (`emela doctor` reports `programs: []`). For full `Std.*` coverage on macOS arm64, should the emitter emit `LC_DYLD_CHAINED_FIXUPS` stubs to `libSystem.B.dylib` directly to preserve zero external tools, or permit invoking a platform linker when linking dynamic libraries?
-- **Experimental gating**: Should `--target asm` (and `--runtime`) start behind an experimental feature flag (`[intro.experimental]`) before becoming stable?
-- **User `@external` and `@export`**: Should user `@external` remain unsupported (`E5001`) on `asm`, or should `asm` support link-time C ABI symbols (`@external(c, "name")` without `.c` files) or a dedicated low-level `@external` language? Should `@export` have a dedicated diagnostic code while unsupported?
-- **Diagnostic codes for `[target.runtime.checks]`**: Should compile-time violations of `allocator = "none"`, `scheduler`, or host capability rules under `[target.runtime.checks]` receive dedicated `E52xx` diagnostic codes, or remain codeless target errors?
-- **Runtime `EMELA_LEAK_CHECK` on `asm`**: Should `asm` read `EMELA_LEAK_CHECK` at runtime (matching `[target.native.run]` with exit code 99), or keep reference-count leak verification purely as a compiler/test-harness mode?
-- **Bare-metal ARMv7E-M Thumb-2 / STM32 targets**: How should target CPU/MCU selection (`main.elf` vs relocatable `main.o`, Cortex-M4 / STM32F4 / STM32G4) be exposed on the CLI and in `Pome.toml`, and when should the remaining subset limits (`Float`, `String` `==`, `StringJoin`, typed `fails`, dynamic effects, and stack-overflow guard) be lifted?
-- **Selectable runtimes on `native`**: Should the C-based `native` target later accept `[target.runtime]` profiles (`embedded`, `standard`, `server`) and `[build.runtime_options]`, or remain fixed on its standard host runtime?
-- **Integrating a pure-Emela backend**: If the direct machine-code / assembler backend is implemented in pure Emela rather than as a Rust crate in `emela-lang/emela`, how should `emela build --target asm` and `emela compiler emit` interface with it?
-- **Cross-compilation**: Because direct machine-code emission does not depend on a host C compiler or C headers, building for Linux aarch64 (such as Raspberry Pi 4/5 and Orange Pi), Windows x86_64, or bare-metal ARMv7E-M from another host machine is feasible. Should `asm` start host-only (matching `[target.native]`), or add an option to select the target OS and CPU architecture?
-- **Windows-specific runtime details**: On Windows x86_64, command-line argument splitting, UTF-16 console/filesystem path conversion, and exit-code / broken-pipe behavior need to align with `[api.std.process]` and `[api.std.file-system]`. Which details belong in `[target.asm]` versus shared platform rules when Windows support arrives?
 
 ## Decision

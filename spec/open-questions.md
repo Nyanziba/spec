@@ -63,6 +63,7 @@ This is the list of points that are not yet agreed on. To decide one, write a pr
 | 55 | `Path.extension("b.")` is None. Whether to return `Some("")` instead | `[api.std.path]` |
 | 56 | How external functions written by a user pass String, `@external type`, and suspension on the WASM target. The WASM output is a WASI 0.3 component, and a fn with `@external(wasm, ...)` is not supported yet (`[target.wasm.external]`). The direction is to let a user declare the WIT of the host and pass values by the canonical ABI of the Component Model (strings as UTF-8, `@external type` as resources), rather than defining an ABI of our own. Whether the language name of WASM in `@external` becomes `wit` is decided with this | 16.8 |
 | 57 | Whether a const can have a type with Trait bounds (`const EMPTY: List[A]` used where `A: Show` is required). A generalized const remembers only one value because types are erased at run time | 5.6 |
+| 58 | Future extensions of the `asm` target and selectable runtimes: user `@external` and `@export` bindings, dedicated diagnostic codes for `[target.runtime.checks]`, runtime `EMELA_LEAK_CHECK`, optional assembly inspection or cross-compilation CLI flags, bare-metal ARMv7E-M Thumb-2 CLI selection, and optional `[target.runtime]` support on `native` | `[target.asm]`, `[target.runtime]` |
 
 ## 18.3 Next steps `[open.next]`
 
