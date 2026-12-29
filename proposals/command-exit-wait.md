@@ -1,7 +1,7 @@
 ---
 title: Std.Command, how long the end of this process waits after SIGKILL
 authors: [Alliana]
-status: accepted
+status: implemented
 issue: emela-lang/spec#116
 touches: [api.std.command]
 requires: []
