@@ -1,7 +1,7 @@
 ---
 title: Reading the bundled core and std from a directory for development
 authors: [Alliana]
-status: accepted
+status: implemented
 issue:
 touches: [cmd.lib-dir, cmd.doctor, lib.layers, lsp.bundled-source]
 requires: []
