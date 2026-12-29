@@ -1,11 +1,13 @@
 ---
 title: Std.Command, running other programs
 authors: [Alliana]
-status: draft
+status: accepted
 issue:
 touches: [lib.layers, api.std.command (new), api.std.process, target.wasm.external]
 requires: []
 related: [std-process, tcp, windows-release]
+pr: 39
+decided: 2026-12-29
 ---
 
 # Std.Command, running other programs
@@ -155,3 +157,11 @@ There is a prototype for emela 0.29.2 on JS and native.
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team. Approved by somnicattus.
+
+somnicattus:
+
+`69e0a816` を読みました．3 回目のレビューの細かい点（PATH がないときと空の項目，`CommandFailure` の `message` の優先順位と `TestCommand` の扱い，`Request` の `==`，PR 本文の更新）と `main` への rebase（`spec/library/15-stdlib.md`・`Process()` の表記）がすべて反映されていることを確かめました．
+
+採択を止める点はないので，改めて approve します．
