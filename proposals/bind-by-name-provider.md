@@ -8,6 +8,7 @@ requires: []
 related: [named-item-not-by-name, capability-identity, effect-alias, item-parentheses, remove-labels]
 pr: 37
 decided: 2026-12-29
+implementation: emela-lang/emela#1510
 ---
 
 # A named item binds the capability that provides an effect by name
