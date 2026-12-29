@@ -1,7 +1,7 @@
 ---
 title: A lint for self calls that only look like tail calls
 authors: [Alliana]
-status: accepted
+status: implemented
 issue: emela-lang/emela#1551
 touches: [fn.loop, diag.list]
 requires: []
