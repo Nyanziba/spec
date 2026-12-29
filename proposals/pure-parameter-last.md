@@ -8,6 +8,7 @@ requires: [set-parameter-choice]
 related: []
 pr: 141
 decided: 2026-12-30
+implementation: emela-lang/emela#1601
 ---
 
 # A Pure set type parameter receives an element last
