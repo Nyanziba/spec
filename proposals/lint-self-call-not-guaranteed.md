@@ -8,6 +8,7 @@ requires: []
 related: [lint-command, loop-expression, escape-arm-tail-position, option-error-operators]
 pr: 121
 decided: 2026-12-30
+implementation: emela-lang/emela#1572
 ---
 
 # A lint for self calls that only look like tail calls
