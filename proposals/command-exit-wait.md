@@ -8,6 +8,7 @@ requires: []
 related: [std-command]
 pr: 119
 decided: 2026-12-30
+implementation: emela-lang/emela#1575
 ---
 
 # Std.Command, how long the end of this process waits after SIGKILL
