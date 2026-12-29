@@ -8,6 +8,7 @@ requires: []
 related: [named-item-not-by-name, handler-member-gaps, item-parentheses, layer-parameters]
 pr: 74
 decided: 2026-12-29
+implementation: emela-lang/emela#1557
 ---
 
 # Provide an effect or a label in a with: `X by S`
