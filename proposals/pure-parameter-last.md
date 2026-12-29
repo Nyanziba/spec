@@ -1,11 +1,13 @@
 ---
 title: A Pure set type parameter receives an element last
 authors: [Alliana]
-status: draft
+status: accepted
 issue: emela-lang/emela#1593
 touches: [type.rules, open.list]
 requires: [set-parameter-choice]
 related: []
+pr: 141
+decided: 2026-12-30
 ---
 
 # A Pure set type parameter receives an element last
@@ -84,3 +86,5 @@ None. The order follows from the inclusion of the two built-in constraints of Em
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
