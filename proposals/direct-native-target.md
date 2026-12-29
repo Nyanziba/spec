@@ -69,7 +69,7 @@ No language syntax changes.
   - `scheduler = "none"` rejects suspending code and multi-fiber concurrency (`[task]`, `Exit.attempt`).
   - `scheduler = "direct_suspend"` allows single-strand `suspend fn` handlers and rejects multi-fiber concurrency (`[task]`, `Exit.attempt`).
   - `embedded` rejects all host capabilities (including `@entry(Http.serve)`), while allowing pure in-process `TestClock` (`Std.Clock.when_stalled`).
-- `[build].runtime` and `[build.runtime_options]` take effect only when building that Pome and are ignored when depended on. `--runtime` overrides `[build].runtime`. Invalid settings, unknown keys, or non-`standard` runtime / non-empty `[build.runtime_options]` on `js` or `native` are compile errors (`E2309`).
+- `[build].runtime` and `[build.runtime_options]` take effect only when building that Pome and are ignored when depended on. `--runtime` overrides `[build].runtime` in selecting the profile; the checks still apply to the values written in `Pome.toml`. Invalid settings, unknown keys, or non-`standard` runtime / non-empty `[build.runtime_options]` on `js` or `native` are compile errors (`E2309`).
 - `[build].runtime = "embedded"` and `--runtime embedded` are unrelated to the retired `[embedded]` table and the retired `c-embedded`, `--board`, `--embedded-config`, and `flash` CLI options.
 
 #### Output and running (`[target.asm.output]`, `[target.asm.run]`)
@@ -96,7 +96,7 @@ No language syntax changes.
   - `Std.Tcp` registry lifecycle hooks (`host_open_registry`, `host_release_registry`) as no-op hooks so `with Process { ... }` compiles when TCP network operations are not reached.
 - `SystemStdin`, `SystemEnv`, `SystemClock`, `SystemRandom`, `SystemFileSystem`, `SystemTcp` network operations, `SystemHttp`, and `Std.Command` are not available on `asm` yet and report `E5001` when reachable. Pure in-process `TestClock` (`Std.Clock.when_stalled`) works without host bindings.
 - `@entry(Http.serve)` is a compile error on `asm` (`E5203`).
-- An `@export(asm, ...)` written by a user is a compile error with no code: ``exported function `f` has an `asm` export, which target `asm` does not support``.
+- `asm` is not a language name of `@export` (`[ext.export]`), so an `@export(asm, ...)` written by a user is E1303.
 - `--profile` remains restricted to `--target native` for now (`[cmd.profile]`).
 - Bare-metal ARMv7E-M Thumb-2 builds currently reject `Float`, `String` equality (`==`), `StringJoin`, typed `fails`, and dynamic effects at compile time.
 
@@ -114,7 +114,7 @@ No changes to the type and effect system. Reachability checking for `@external` 
 - [ ] E2302 (`[diag.list]`): update the expected target list in the note to `` `js`, `native`, `wasm`, `asm` ``.
 - [ ] E2309 (`[diag.list]`): invalid `[build].runtime` or `[build.runtime_options]` in `Pome.toml`, or a non-`standard` runtime profile or non-empty `[build.runtime_options]` on a target other than `asm` and `wasm`. Reported by `check`, `build`, `run`, `test`, and `compiler`. (`E2308` is already assigned to a Pome appearing in both `[dependencies]` and `[dev-dependencies]`.)
 - [ ] E5203 (`[diag.list]`): apply to target `asm` as well as `native` for `@entry(Http.serve)`.
-- [ ] Codeless error for `@export(asm, ...)`: ``exported function `f` has an `asm` export, which target `asm` does not support``.
+- [ ] E1303 (`[diag.list]`): no change; `@export(asm, ...)` is E1303 because `asm` is not a language name.
 - [ ] Whether unsupported `@export`, runtime policy violations under `[target.runtime.checks]`, or assembly-stage failures should get dedicated diagnostic codes is tracked in `[open.list]` #58.
 
 ## Compatibility
@@ -132,7 +132,7 @@ Additive change. Existing programs, `Pome.toml` manifests, and builds targeting 
 - `emela-driver`: wire reachability checks (`E5001`, `E5203`), `@export(asm, ...)` rejection, `emela doctor`, and `emela compiler emit` for `asm` and `--runtime`.
 - Code generation backends:
   - `emela-codegen-asm`: lower the low-level IR directly to machine code for Linux x86_64 (ELF), Linux aarch64 (ELF, including 64-bit ARM devices such as Raspberry Pi 4/5 and Orange Pi), macOS arm64 (Mach-O with embedded ad-hoc `LC_CODE_SIGNATURE`), Windows x86_64 (PE), and bare-metal ARMv7E-M Thumb-2 (`ELF32` `main.elf` and relocatable `main.o`), with Perceus-style reference counting, bounded `fixed_pool_rc`, or zero-heap execution, and cooperative multi-fiber scheduling on hosted platforms.
-  - `emela-codegen-wasm`: consume the shared 4-layer runtime config to cap linear memory under `allocator = "none"` and bound pools under `allocator = "fixed_pool_rc"` while keeping the default `standard` profile unchanged.
+  - `emela-codegen-wasm`: consume the shared 4-layer runtime config to cap linear memory under `allocator = "none"` and, under `allocator = "fixed_pool_rc"`, bound the pool to `pool_bytes` and set linear memory `maximum` to the pages that hold the reserved memory below the pool together with the pool, while keeping the default `standard` profile unchanged.
   - An experimental backend prototype written in pure Emela is also maintained separately to validate encoding, runtime ABI, and parity tests.
 - Parity tests: run conformance, bytes, numeric, host/const, effect, fiber (`[task]`), runtime-layer, and Thumb-2/STM32 tests (including QEMU) across `asm`, `wasm`, and `js`.
 

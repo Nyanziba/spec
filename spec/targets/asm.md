@@ -48,7 +48,7 @@ The `asm` target makes a native executable directly by emitting machine code int
   | `Std.Tcp` registry lifecycle (`host_open_registry`, `host_release_registry`) | No-op lifecycle hooks so `with Process { ... }` compiles when TCP network operations are not reached |
 
 - `SystemStdin`, `SystemEnv`, `SystemClock`, `SystemRandom`, `SystemFileSystem`, `SystemTcp` network operations, `SystemHttp`, and `Std.Command` are not available on the `asm` target yet and report E5001 when reachable from the entry point. Pure in-process `TestClock` (`Std.Clock.when_stalled`) does not require host bindings and works without them.
-- An `@export(asm, ...)` written by a user is a compile error with no code: ``exported function `f` has an `asm` export, which target `asm` does not support``.
+- `asm` is not a language name of `@export` (`[ext.export]`), so an `@export(asm, ...)` written by a user is E1303.
 
 ## 16.9.4 Constructs not supported yet `[target.asm.unsupported]`
 
