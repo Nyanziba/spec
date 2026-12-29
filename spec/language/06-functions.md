@@ -206,7 +206,7 @@ scores
 The tail positions are the following.
 
 - The last expression of the block of a function body, and the last expression of the body of a loop expression
-- The body of each arm of a match in tail position, and the last expression of a block in tail position
+- The body of each arm of a match or an escape in tail position, and the last expression of a block in tail position
 
 An if, `&&` and `||` are evaluated as a match (`[fn.if]`, `[fn.operator]`), so both branches of an if in tail position and the right-hand side of `&&` and `||` in tail position are also tail positions.
 
@@ -236,7 +236,7 @@ pub fn range(from: Int, to: Int) -> List[Int] {
 - The initial values are evaluated from left to right, in the scope outside the loop expression, before the body runs. The parameters are not visible in them: in `loop go(a: 1, b: a)`, the `a` of `b: a` is the `a` outside. The body then runs with each parameter bound to its initial value, and the value of the loop expression is the value of the body.
 - A call to the name runs the body again with the parameters bound to its arguments. It follows the rules of calls (6.2): the arguments are positional, in the order of the parentheses, or named by the parameter names.
 - The name is visible only inside the body, not in the parentheses and not after the loop expression. The body can refer to the variables visible at the loop expression. A parameter, binding or local fn of the same name inside the body hides the name, as in 6.9, and the rules on the name below do not apply to what the hiding name refers to.
-- The name can be written only as the callee of a call in tail position of the body. A call anywhere else is a compile error (E3111): a call not in tail position (`onto(..) + 1`, an argument of another call, the right-hand side of a binding, a statement that is not the last of its block), and a call inside the target or an arm of an `escape`, the body of a `with`, an anonymous function, a local fn or another loop expression that is itself in the body. An `escape` or `with` around the whole loop expression does not count: `loop go(..) { .. } escape { .. }` is allowed. The name written as a value (`List.map(xs, onto)`, `f = onto`) is a compile error (E3112). A pipe into the name (`acc |> onto(n)`, `n |> onto`) is a call to it (6.7). The name is not found by a method call (9.4).
+- The name can be written only as the callee of a call in tail position of the body. A call anywhere else is a compile error (E3111): a call not in tail position (`onto(..) + 1`, an argument of another call, the right-hand side of a binding, a statement that is not the last of its block), and a call inside the target of an `escape`, the body of a `with`, an anonymous function, a local fn or another loop expression that is itself in the body. An `escape` or `with` around the whole loop expression does not count: `loop go(..) { .. } escape { .. }` is allowed. The name written as a value (`List.map(xs, onto)`, `f = onto`) is a compile error (E3112). A pipe into the name (`acc |> onto(n)`, `n |> onto`) is a call to it (6.7). The name is not found by a method call (9.4).
 - The type of each parameter is the monomorphic type that its initial value and the arguments of the calls to the name determine. It is not generalized (6.3). A type that they leave open, or that is needed before they determine it (a field access, 9.4), is given by the return type or by a binding with a type before the loop expression (`empty: List[Int] = []`, then `acc: empty`).
 
 `for` runs its body for each value that a generator yields (`[api.std.generator]`).
@@ -331,3 +331,32 @@ fn build[K, V](pairs: List[(K, V)], count: Int) -> (Map[K, V], List[(K, V)]) {
   - `c` or `v` is evaluated first. In the pattern form, `g` is evaluated only when `v` matches `P`. Only one of the rest and `B` is evaluated (`[dyn.order]`).
   - The tail positions in the rest and in `B` are those of the block (`[fn.loop]`). A call to the name of a loop expression as the last expression of the rest is a call in tail position.
   - The match of the pattern form is exhaustive by its `_` arm. When `P` always matches and there is no guard, the `_` arm is redundant (W3101). With a guard it is not: `ensure n = count(xs) where n > 0 instead { B }` binds and checks at once.
+
+## 6.11 Markup `[fn.markup]`
+
+Experimental (`markup`). In a `.emelx` file, a tree of calls can be written as markup (`[grammar.markup]`). An element is a call of the fn that its tag names.
+
+```emel
+fn page(user: String) -> String {
+  <div class="page">
+    <h1>Hello, #{user}</h1>
+    <br />
+  </div>
+}
+
+# the same as
+fn page(user: String) -> String {
+  div(class: || "page", children: [
+    || h1(children: [|| text("Hello, #{user}")]),
+    || br(),
+  ])
+}
+```
+
+- `<f a="s" b={e} c />` is the call `f(a: || "s", b: || e, c: || c)`. A tag is looked up as the name of a value, and an attribute is a named argument (`[fn.args]`). An attribute without a value is short for one whose value is the variable of its name.
+- `<f>...</f>` also passes `children`, the list of its children in order, which is empty for `<f></f>`. `<f />` does not pass `children`.
+- `<>...</>` is a call of the fn `fragment` with `children`.
+- A child that is an element `<g />` is `|| g()`, a hole `{e}` is `|| e`, and a run of text is `|| text("...")`, where `#{}` is the interpolation of strings. The names `fragment` and `text` are looked up in scope where the markup is written. If they are not found, it is E2101 at the opening `<>` or at the text.
+- In a run of text, white space that contains a line break is removed at the start and at the end of the run, and becomes one space inside it. Other white space is kept. A run that is empty then is not a child. A hole with only comments (`{# comment` and a `}` on the next line) is as if it were not written: it is not a child, and the text before and after it, with the white space around it, is one run. `"`, `\` and `#` that is not followed by `{` are ordinary characters.
+- The opening and the closing tag have the same name (E1502). The names of tags and attributes are lower names, so they have no `-` and are not reserved words (`[kw.reserved]`, `[kw.future]`): `<input type="text" />` is E1503, and a parameter named `type_` is written `type_="text"`.
+- The types, E, R, the order of evaluation and the diagnostics are those of the calls. An error of an argument is reported at its attribute, and a missing argument at the element.
