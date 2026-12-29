@@ -1,7 +1,7 @@
 ---
 title: any and all for Map and Set
 authors: [Alliana]
-status: accepted
+status: implemented
 issue:
 touches: [api.std.map, api.std.set]
 requires: [each]
