@@ -2,6 +2,10 @@
 
 This is the record of changes to the specification. New entries are added at the top. Each entry names the sections it changed. A number without a repository (`#1034`) is a pull request of emela-lang/emela, where the specification was kept until 2026-12; later entries name the pull request of emela-lang/spec.
 
+## 2026-12-30 (Std.Command, how long the end of this process waits after SIGKILL)
+
+- `[api.std.command]`: When a signal ends this process, or when the launch ends, `SystemCommand` MAY stop waiting for a program an implementation-defined time after it has sent SIGKILL. When a fiber is interrupted, it waits until all of the program has ended, as today. Adopted in the proposal `command-exit-wait` (emela-lang/spec#119).
+
 ## 2026-12-30 (An effect alias as an argument)
 
 - `[effect.use]`, `[effect.escape]`, `[lsp.code-action]`, `[diag.list]`: - An effect alias can be written as an argument of a call: `drain(q)` after `q <- Queue[Int]`. - It is a short form of the named item `x = E` (`bind-by-name-provider`, spec#37): `drain(q)` means `with h = Queue[Int] { drain(h) }`, where h is a fresh name. - Types, R and the check that the capability does not leave the call (E4405) follow from that form. The proposal adds no typing rule. ```emel fn drain(q: use Queue[Int]) -> Int { q.try_take() match { Some(n) -> n + drain(q) None -> 0 } } fn rest() -> Int uses { Queue[Int] } { q <- Queue[Int] _ = q.try_offer(1) drain(q) } ``` Adopted in the proposal `effect-alias-argument` (emela-lang/spec#100).

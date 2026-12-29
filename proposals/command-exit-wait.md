@@ -1,11 +1,13 @@
 ---
 title: Std.Command, how long the end of this process waits after SIGKILL
 authors: [Alliana]
-status: draft
+status: accepted
 issue: emela-lang/spec#116
 touches: [api.std.command]
 requires: []
 related: [std-command]
+pr: 119
+decided: 2026-12-30
 ---
 
 # Std.Command, how long the end of this process waits after SIGKILL
@@ -71,3 +73,5 @@ Service managers send a signal, wait for a set time, send SIGKILL, and go on aft
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
