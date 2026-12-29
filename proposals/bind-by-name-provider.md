@@ -1,11 +1,13 @@
 ---
 title: "A named item binds the capability that provides an effect by name"
 authors: [somnicattus]
-status: draft
+status: accepted
 issue: emela-lang/spec#19
 touches: [grammar.decl, effect.with, effect.use, effect.handler, effect.escape, effect.label, effect.host, effect.external, type.rules, dyn.with, module.resolution, task.group, task.background, glossary.terms, lsp.code-action, diag.list]
 requires: []
 related: [named-item-not-by-name, capability-identity, effect-alias, item-parentheses, remove-labels]
+pr: 37
+decided: 2026-12-29
 ---
 
 # A named item binds the capability that provides an effect by name
@@ -181,3 +183,5 @@ Other proposals:
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approvals of two members of the Core team. Approved by Allianaab2m.
