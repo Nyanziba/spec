@@ -1,7 +1,7 @@
 ---
 title: Which set type parameter receives an element
 authors: [Alliana]
-status: accepted
+status: implemented
 issue:
 touches: [type.rules, open.list]
 requires: []
