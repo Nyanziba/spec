@@ -1,11 +1,13 @@
 ---
 title: scoped with, a with whose body is the rest of its block
 authors: [bea4dev]
-status: draft
+status: accepted
 issue:
 touches: [intro.experimental, grammar.expr, kw.contextual, fn.block, fn.loop, effect.with, fmt.block, diag.list]
 requires: []
 related: [ensure, state-handler]
+pr: 107
+decided: 2026-12-30
 ---
 
 # scoped with, a with whose body is the rest of its block
@@ -110,3 +112,5 @@ Adds a form. No program that compiles now changes.
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
