@@ -1,11 +1,13 @@
 ---
 title: An error does not hold a capability
 authors: [Allianaab2m]
-status: draft
+status: accepted
 issue: https://github.com/emela-lang/emela/issues/1066
 touches: [error.decl, effect.use, effect.escape, type.rules, diag.list]
 requires: []
 related: [capability-identity]
+pr: 151
+decided: 2026-12-30
 ---
 
 # An error does not hold a capability
@@ -166,3 +168,7 @@ The rule would be shorter, "no `use` in an error". It would reject errors that h
 Rust: a type-erased error (`Box<dyn Error>`) is `'static` by default, so it cannot hold a reference to a value that is dropped during the unwinding. A concrete error type can hold one, and the lifetime is part of its type.
 
 ## Open questions
+
+## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
