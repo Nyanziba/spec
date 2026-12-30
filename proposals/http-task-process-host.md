@@ -1,11 +1,13 @@
 ---
 title: A task of an HTTP service can use ProcessHost
 authors: [Alliana]
-status: draft
+status: accepted
 issue:
 touches: [lib.http-service, api.std.http]
 requires: []
 related: [http-service, host-kinds, host-side-effects]
+pr: 178
+decided: 2026-12-30
 ---
 
 # A task of an HTTP service can use ProcessHost
@@ -82,3 +84,7 @@ A prototype of the bundled library with this change, read through `EMELA_LIB_DIR
 None. The proposal corrects the type of one function.
 
 ## Open questions
+
+## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
