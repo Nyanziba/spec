@@ -8,6 +8,7 @@ requires: []
 related: [implementation-param-patterns, method-call]
 pr: 102
 decided: 2026-12-31
+implementation: emela-lang/emela#1767
 ---
 
 # Default values of parameters
