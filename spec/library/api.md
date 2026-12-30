@@ -885,6 +885,32 @@ Functions on sequences. A sequence is a function that takes a capability of Yiel
 
 - The functions passed as `f`, `keep` and `matches` are pure. A transformation that uses effects is written as a `for` that yields.
 
+### Std.Stream (`std/stream.emel`) `[api.std.stream]`
+
+Used with `import Std.Stream`. The functions return sequences (`[api.std.seq]`). Here `Seq[A, E, R]` stands for `fn(use Yield[A, ()]) -> () fails E uses { R }`. Each traversal starts its own computation on the first request for a value. Constructing the sequence calls neither the source nor the function that fetches a page. It checks the numeric arguments immediately.
+
+| Function | Signature | Implementation | Description |
+|---|---|---|---|
+| `buffer` | `buffer[A, E, R](seq: Seq[A, E, R], capacity: Int) -> Seq[A, E, R]` | Emela | Runs the source ahead by at most `capacity` elements |
+| `paginate` | `paginate[T, A, E, R](from: Option[T], f: fn(Option[T]) -> (List[A], Option[T]) fails E uses { R }) -> Seq[A, E, R]` | Emela | Calls `f` for a page of elements and the token for the next page |
+| `chunks` | `chunks[A, E, R](seq: Seq[A, E, R], size: Int) -> Seq[List[A], E, R]` | Emela | Groups consecutive elements in lists of `size` |
+| `rechunk` | `rechunk[E, R](seq: Seq[Bytes, E, R], size: Int) -> Seq[Bytes, E, R]` | Emela | Groups consecutive bytes in values of `size` bytes, across input boundaries |
+
+```emel
+import Std.Seq
+import Std.Stream
+
+fn batches(xs: List[Int]) -> List[List[Int]] {
+  xs |> Seq.from_list |> Stream.buffer(capacity: 2) |> Stream.chunks(size: 3) |> Seq.to_list
+}
+```
+
+- `buffer` yields the elements once each in source order. A negative capacity is a defect (`Stream.buffer needs a non-negative capacity, but got -1` for -1). At zero the source runs on demand, with no task added and no read ahead.
+- For a positive capacity the source runs in a task of this traversal (`[task.group]`). While the consumer handles an element, the task can fetch up to `capacity` further elements. It MUST have room for an element before asking the source for it. A call in progress counts against the limit. Delivering an element to the consumer frees its place. The limit is in elements, independent of their byte size. It bounds requests made by this function, not work the source starts on its own.
+- On normal completion the consumer receives all buffered elements before the end. If the source fails or has a defect, the consumer receives the preceding elements in order, then the same failure or defect on the next request. Closing the traversal early discards unread elements and an unobserved terminal result. It interrupts outstanding work and waits for releases (`[api.std.generator]`, `[task.interrupt]`). Defects in releases during interruption follow the usual unwinding rules.
+- `paginate` first calls `f(from)`. Each call returns the elements of the page in order and a token. `None` ends the sequence after that page. With `Some(t)` the next call is `f(Some(t))`, even after an empty page. A call for the next page waits for a request for an element beyond the current page. Tokens are opaque to this function. It neither compares them nor retries a call that fails.
+- `chunks` and `rechunk` preserve order. A size less than 1 is a defect (`Stream.chunks needs a positive size, but got 0` or `Stream.rechunk needs a positive size, but got 0` for 0). They yield a full group as soon as it is available, without asking for another element. On normal completion they yield a final shorter group if any elements or bytes remain. They never yield an empty group. `rechunk` skips empty inputs and may split one input across several outputs. A failure or defect propagates immediately and discards an unfinished group.
+
 ### Std.Http (`std/http.emel`, `std/http.mjs`) `[api.std.http]`
 
 The client effect, its errors, and the entry adapter for HTTP services. Requests and responses are in `[api.std.http.request]` and `[api.std.http.response]`. Requests and responses are values, and the functions on top of send can be tested without a handler.
