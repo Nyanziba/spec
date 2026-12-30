@@ -49,5 +49,6 @@ An experimental feature is a part of the specification that is not yet stable. A
 | `ensure` | — | The ensure statement (`[fn.ensure]`) and the reserved words `ensure` and `instead` |
 | `markup` | — | `.emelx` files, in which markup can be written (`[fn.markup]`) |
 | `dyn-handler` | — | Dynamic handlers (`dyn handler`), `provide { ... }`, static `handler` members, operations that capture their dependencies, and `dyn`/`provide` (`[effect.dyn-handler]`) |
+| `hash-trait` | — | The `Std.Hashing` module (`Hash`, `Hasher`) and `derive Hash` (`[api.std.hashing]`, `[trait.derive]`) |
 
 Each proposal that adds an experimental feature adds a row.
