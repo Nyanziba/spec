@@ -173,12 +173,14 @@ No program that compiles now changes. Without the feature, `requires` and `ensur
 
 - `emela-syntax` (the clauses, the lexer mode for `lean_text`), `emela-fmt`, `emela-types` (E6002 to E6004), a new crate for the translation, `emela-driver` and `emela-cli` (the command).
 - The translation starts from the Core IR before optimization. There, derives are expanded, and self tail calls are loops.
-- A prototype works on one source file, with functions of `Int` and `Bool` made of `if`, bindings, operators and calls. It is a separate program that uses the crates of the compiler and changes none of them: it takes the contracts out of the text before the compiler reads it.
+- A prototype works on one source file, with functions of `Int`, `Bool`, tuples and lists made of `if`, `match`, bindings, operators, calls and recursion. It is a separate program that uses the crates of the compiler and changes none of them: it takes the contracts out of the text before the compiler reads it.
 - With Lean 4.37.1 it proves both functions of this proposal without a written proof, and also `endpoint` and `valid_range` of emela-ai, where `endpoint` is `min (start + size) length` without wrapping around. The axioms are `propext`, `Classical.choice` and `Quot.sound` only.
 - emela-ai has theorems about a model of `endpoint` that was written by hand. They also prove the contract of the translated function, through a lemma that the two are equal for all arguments.
 - For `(low + high) / 2` it reports `low = 6`, `high = 2147483646`, where the result is `-1073741822`.
 - It compares the translation with the program on js, native and wasm. This check is needed: with `<` translated as `≤` on purpose, all five statements about `midpoint` and `clamp` were still proved, and only this comparison found the mistake. The tests of the implementation have to do the same for every row of `[cmd.prove.translation]`.
-- Recursion was tried by hand only. A call is a value of a type with three cases (a value, a defect, no end), so a recursive function needs no proof of termination to be defined. The tactic did not prove the count of a list until the proof said to use induction.
+- A call is a value of a type with three cases (a value, a defect, no end), so a recursive function needs no proof that it ends to be defined. For each one the prototype also writes the theorem that an invariant holds for the result when every turn keeps it. Recursion on a list is proved without help, by induction on the list. A loop that counts an `Int` needs a written proof that it ends.
+- Functions of core such as `List.reverse` and `List.take` are translated from their Emela bodies, and then proved to be the functions of Lean of the same names. Proofs about a caller do not have to look at their loops.
+- A statement that is proved can be used in the proofs about the callers, in the automatic ones and in the proof files. For `chunk_ranges` of emela-ai (with `requires` in place of its errors), the two statements about its loop have written proofs. The other three, that it returns a value, that its ranges cover the length once and in order, and that none is longer than `size`, are proved without help from the contract of the loop.
 
 It can be split into three pull requests: the syntax, the translation with `emela prove`, and proof files.
 
@@ -209,6 +211,7 @@ It can be split into three pull requests: the syntax, the translation with `emel
 - The experimental statement `ensure` (`[fn.ensure]`) and the clause `ensures` differ by one letter and mean different things. Is another word better, such as `gives`?
 - Should a contract always promise that the call returns a value, or should that be a separate mark?
 - Should a caller that has a contract have to prove the `requires` clause of each fn it calls? Without it the proofs are still sound, because the caller is proved from the definition of the callee, but a call outside the contract is not reported.
+- The proofs about a caller can use the contract of a function that it calls. Should they see its body too? The prototype tries with the body first. With the contract alone, a change of the body could not break a proof about a caller, but more has to be written in contracts.
 - Which types and functions come next: String, Array with its limit on the size, Float, function types, and type parameters with a bound (whose impl can break the laws of the trait)?
 - May a clause call Emela functions? A call can be a defect or not end, so its value in a proposition is not only its result.
 - Should proofs that rely on compiled code be allowed? `bv_decide` proves more about fixed-width integers, but adds an axiom for each use. This proposal does not allow it.
