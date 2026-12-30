@@ -1,11 +1,13 @@
 ---
 title: "Default values belong to the Pome of the call"
 authors: [Alliana]
-status: draft
+status: accepted
 issue:
 touches: [fn.args, lsp.completion, diag.list]
 requires: [default-arguments]
 related: [experimental-features]
+pr: 186
+decided: 2026-12-31
 ---
 
 # Default values belong to the Pome of the call
@@ -70,3 +72,5 @@ A language edition or feature gate that is chosen per compilation unit decides w
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
