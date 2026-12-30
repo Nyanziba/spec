@@ -1,11 +1,13 @@
 ---
 title: A function does not cross the boundary of the host: remove callbacks
 authors: [Allianaab2m]
-status: draft
+status: accepted
 issue:
 touches: [glossary.terms, grammar.decl, effect.host-access, effect.external, type.effect-bound, ext.decl, ext.boundary, ext.exception, ext.export, lib.layers, api.std.tcp, api.std.command, target.js.value, target.native.unsupported, target.native.export, target.wasm.external, fmt.signature, diag.list, open.list]
 requires: []
 related: [capability-identity, external-effect, host-side-effects, host-kinds, closure-r-by-caller]
+pr: 124
+decided: 2026-12-30
 ---
 
 # A function does not cross the boundary of the host: remove callbacks
@@ -203,3 +205,5 @@ In emela-lang/emela at 85a1898f2:
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
