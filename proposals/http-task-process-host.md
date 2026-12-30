@@ -1,7 +1,7 @@
 ---
 title: A task of an HTTP service can use ProcessHost
 authors: [Alliana]
-status: accepted
+status: implemented
 issue:
 touches: [lib.http-service, api.std.http]
 requires: []
