@@ -8,6 +8,7 @@ requires: []
 related: [capability-identity]
 pr: 151
 decided: 2026-12-30
+implementation: emela-lang/emela#1750
 ---
 
 # An error does not hold a capability
