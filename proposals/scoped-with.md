@@ -8,6 +8,7 @@ requires: []
 related: [ensure, state-handler]
 pr: 107
 decided: 2026-12-30
+implementation: emela-lang/emela#1695
 ---
 
 # scoped with, a with whose body is the rest of its block
