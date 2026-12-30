@@ -1,7 +1,7 @@
 ---
 title: A function does not cross the boundary of the host: remove callbacks
 authors: [Allianaab2m]
-status: accepted
+status: implemented
 issue:
 touches: [glossary.terms, grammar.decl, effect.host-access, effect.external, type.effect-bound, ext.decl, ext.boundary, ext.exception, ext.export, lib.layers, api.std.tcp, api.std.command, target.js.value, target.native.unsupported, target.native.export, target.wasm.external, fmt.signature, diag.list, open.list]
 requires: []
