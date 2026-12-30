@@ -1,11 +1,13 @@
 ---
 title: A type given to an external function is determined
 authors: [Allianaab2m]
-status: draft
+status: accepted
 issue:
 touches: [ext.decl, diag.list]
 requires: []
 related: [remove-callbacks]
+pr: 180
+decided: 2026-12-30
 ---
 
 # A type given to an external function is determined
@@ -96,3 +98,5 @@ An ambiguous type is a type variable that a constraint mentions and that neither
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
