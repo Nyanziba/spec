@@ -8,6 +8,7 @@ requires: []
 related: [generator]
 pr: 177
 decided: 2026-12-30
+implementation: emela-lang/emela#1743
 ---
 
 # Std.Seq follows the API conventions, and takes only pure functions
