@@ -1,7 +1,7 @@
 ---
 title: An error does not hold a capability
 authors: [Allianaab2m]
-status: accepted
+status: implemented
 issue: https://github.com/emela-lang/emela/issues/1066
 touches: [error.decl, effect.use, effect.escape, type.rules, diag.list]
 requires: []
