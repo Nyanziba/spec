@@ -1,11 +1,13 @@
 ---
 title: Hosts with an event loop of their own on the native target
 authors: [bea4dev]
-status: draft
+status: accepted
 issue:
 touches: [ext.c-host, target.native.event-loop]
 requires: []
 related: [native-target, exhaustion]
+pr: 98
+decided: 2026-12-30
 ---
 
 # Hosts with an event loop of their own on the native target
@@ -129,3 +131,5 @@ libuv has `uv_backend_fd` and `uv_backend_timeout` to embed its loop in another 
 ## Open questions
 
 ## Decision
+
+Approved by Allianaab2m.
