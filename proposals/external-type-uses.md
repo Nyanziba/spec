@@ -1,7 +1,7 @@
 ---
 title: A host type is not bound to a capability
 authors: [Allianaab2m]
-status: accepted
+status: implemented
 issue: emela-lang/spec#174
 touches: [kw.annotation, type.rules, ext.host-type, trait.builtin, grammar.decl, task.group, api.std.task, diag.list]
 requires: []
