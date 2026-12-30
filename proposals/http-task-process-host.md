@@ -8,6 +8,7 @@ requires: []
 related: [http-service, host-kinds, host-side-effects]
 pr: 178
 decided: 2026-12-30
+implementation: emela-lang/emela#1745
 ---
 
 # A task of an HTTP service can use ProcessHost
