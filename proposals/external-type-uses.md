@@ -8,6 +8,7 @@ requires: []
 related: [capability-identity, remove-callbacks, concurrency-primitives, bytes]
 pr: 184
 decided: 2026-12-30
+implementation: emela-lang/emela#1757
 ---
 
 # A host type is not bound to a capability
