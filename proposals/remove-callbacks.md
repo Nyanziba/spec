@@ -8,6 +8,7 @@ requires: []
 related: [capability-identity, external-effect, host-side-effects, host-kinds, closure-r-by-caller]
 pr: 124
 decided: 2026-12-30
+implementation: emela-lang/emela#1726
 ---
 
 # A function does not cross the boundary of the host: remove callbacks
