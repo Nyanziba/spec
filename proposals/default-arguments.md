@@ -1,11 +1,13 @@
 ---
 title: Default values of parameters
 authors: [bea4dev]
-status: draft
+status: accepted
 issue:
 touches: [intro.experimental, grammar.decl, fn.args, ext.decl, ext.export, fmt.signature, cmd.pome, lsp.completion, diag.list]
 requires: []
 related: [implementation-param-patterns, method-call]
+pr: 102
+decided: 2026-12-31
 ---
 
 # Default values of parameters
@@ -114,3 +116,5 @@ Scala, Kotlin, Swift, Python and OCaml (optional arguments) have default values 
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
