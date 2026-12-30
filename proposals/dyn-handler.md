@@ -1,7 +1,7 @@
 ---
 title: "Dynamic handlers (`dyn handler` and `provide`)"
 authors: [somnicattus]
-status: accepted
+status: implemented
 issue:
 touches:
   - intro.experimental
