@@ -1,7 +1,7 @@
 ---
 title: "Dynamic handlers (`dyn handler` and `provide`)"
 authors: [somnicattus]
-status: draft
+status: accepted
 issue:
 touches:
   - intro.experimental
@@ -50,6 +50,8 @@ related:
   - state-handler
   - experimental-features
   - ensure
+pr: 111
+decided: 2026-12-30
 ---
 
 # Dynamic handlers (`dyn handler` and `provide`)
@@ -588,3 +590,5 @@ When a `Tasks` `with` inside a `dyn handler` body encloses a `provide`, the body
 ## Open questions
 
 ## Decision
+
+Approved by Allianaab2m.
