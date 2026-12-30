@@ -8,6 +8,7 @@ requires: [default-arguments]
 related: [experimental-features]
 pr: 186
 decided: 2026-12-31
+implementation: emela-lang/emela#1774
 ---
 
 # Default values belong to the Pome of the call
