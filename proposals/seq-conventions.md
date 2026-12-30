@@ -1,11 +1,13 @@
 ---
 title: Std.Seq follows the API conventions, and takes only pure functions
 authors: [Alliana]
-status: draft
+status: accepted
 issue:
 touches: [api.std.seq]
 requires: []
 related: [generator]
+pr: 177
+decided: 2026-12-30
 ---
 
 # Std.Seq follows the API conventions, and takes only pure functions
@@ -70,3 +72,7 @@ A prototype of the bundled library with this change, read through `EMELA_LIB_DIR
 Folds and filters over lazily produced sequences are common in functional languages. The proposal changes only names and accepted functions.
 
 ## Open questions
+
+## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
