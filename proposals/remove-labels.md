@@ -1,7 +1,7 @@
 ---
 title: "Provide an effect or a label in a with: `X by S`"
 authors: [Allianaab2m]
-status: accepted
+status: implemented
 issue: emela-lang/spec#19
 touches: [module.resolution, effect.use, effect.with, effect.layer, effect.label, type.rules, trait.builtin, kw.contextual, grammar.decl, grammar.expr, glossary.terms, lsp.hover, lsp.completion, diag.list, open.next]
 requires: []
