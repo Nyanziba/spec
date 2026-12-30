@@ -1,7 +1,7 @@
 ---
 title: A type given to an external function is determined
 authors: [Allianaab2m]
-status: accepted
+status: implemented
 issue:
 touches: [ext.decl, diag.list]
 requires: []
