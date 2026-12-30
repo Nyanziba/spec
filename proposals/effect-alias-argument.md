@@ -1,7 +1,7 @@
 ---
 title: An effect alias as an argument
 authors: [bea4dev]
-status: accepted
+status: implemented
 issue: emela-lang/spec#19
 touches: [effect.use, effect.escape, lsp.code-action, diag.list]
 requires: [bind-by-name-provider]
