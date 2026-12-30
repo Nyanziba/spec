@@ -8,6 +8,7 @@ requires: []
 related: [remove-callbacks]
 pr: 180
 decided: 2026-12-30
+implementation: emela-lang/emela#1747
 ---
 
 # A type given to an external function is determined
