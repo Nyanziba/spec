@@ -1,7 +1,7 @@
 ---
 title: Std.Seq follows the API conventions, and takes only pure functions
 authors: [Alliana]
-status: accepted
+status: implemented
 issue:
 touches: [api.std.seq]
 requires: []
