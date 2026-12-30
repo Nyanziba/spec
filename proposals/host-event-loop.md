@@ -8,6 +8,7 @@ requires: []
 related: [native-target, exhaustion]
 pr: 98
 decided: 2026-12-30
+implementation: emela-lang/emela#1631
 ---
 
 # Hosts with an event loop of their own on the native target
