@@ -1,11 +1,13 @@
 ---
 title: A host type is not bound to a capability
 authors: [Allianaab2m]
-status: draft
+status: accepted
 issue: emela-lang/spec#174
 touches: [kw.annotation, type.rules, ext.host-type, trait.builtin, grammar.decl, task.group, api.std.task, diag.list]
 requires: []
 related: [capability-identity, remove-callbacks, concurrency-primitives, bytes]
+pr: 184
+decided: 2026-12-30
 ---
 
 # A host type is not bound to a capability
@@ -135,3 +137,5 @@ This works with the current compiler. `Handle` follows the rules of E4407 and E4
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
