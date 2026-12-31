@@ -8,6 +8,7 @@ requires: []
 related: []
 pr: 191
 decided: 2026-12-31
+implementation: emela-lang/emela#1787
 ---
 
 # Completion after an opening brace
