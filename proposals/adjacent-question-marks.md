@@ -1,7 +1,7 @@
 ---
 title: Two adjacent `?` are a syntax error
 authors: [Alliana]
-status: accepted
+status: implemented
 issue:
 touches: [grammar.expr, fmt.space, diag.list]
 requires: [option-error-operators]
