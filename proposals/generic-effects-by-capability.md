@@ -1,11 +1,13 @@
 ---
 title: Effects with type parameters only through capabilities
 authors: [somnicattus]
-status: draft
+status: accepted
 issue: emela-lang/spec#52
 touches: [effect.decl, effect.use, effect.with, effect.handler, effect.dyn-handler, effect.layer, effect.escape, effect.state, effect.label, type.fn, type.rules, task.group, task.background, ext.decl, dyn.with, dyn.defect, grammar.decl, grammar.expr, lib.layers, lib.http-service, api.std.state, api.std.console, api.std.process, api.std.clock, api.std.http, api.std.command, api.std.file-system, api.std.platform, api.test-handlers, lsp.completion, lsp.inlay-hint, lsp.code-action, target.wasm.output, diag.list, open.list, open.next]
 requires: [state-handler]
 related: [generic-handler, named-item-not-by-name, capability-identity, remove-labels, bind-by-name-provider, effect-alias-argument, std-command, concurrency-primitives, handler-field-capability, item-parentheses, generator, http-service, task, dyn-handler, http-task-process-host, external-type-uses]
+pr: 57
+decided: 2026-12-31
 ---
 
 # Effects with type parameters only through capabilities
@@ -254,3 +256,9 @@ Open proposals that touch the same ground:
 ## Open questions
 
 ## Decision
+
+Approved by Allianaab2m.
+
+Allianaab2m:
+
+A call through the name of an effect reaches the innermost handler of that name, so for an effect with type parameters the meaning of a generic function changes with its type arguments (`twice[S]` at `S = Int`). A capability refers to its own handler and a label has no type parameters, so using such effects only through them removes the case instead of ruling on it. Making the comparison of type arguments exact was rejected: the problem is the rule, not its implementation. The cost is accepted: a state is always opened as a named item, and the app of `Http.serve` always takes the capability of its background.
