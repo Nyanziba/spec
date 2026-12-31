@@ -8,6 +8,7 @@ requires: [state-handler]
 related: [generic-handler, named-item-not-by-name, capability-identity, remove-labels, bind-by-name-provider, effect-alias-argument, std-command, concurrency-primitives, handler-field-capability, item-parentheses, generator, http-service, task, dyn-handler, http-task-process-host, external-type-uses]
 pr: 57
 decided: 2026-12-31
+implementation: emela-lang/emela#1785
 ---
 
 # Effects with type parameters only through capabilities
