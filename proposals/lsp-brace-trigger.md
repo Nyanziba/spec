@@ -1,11 +1,13 @@
 ---
 title: Completion after an opening brace
 authors: [Alliana]
-status: draft
+status: accepted
 issue:
 touches: [lsp.capabilities, lsp.completion]
 requires: []
 related: []
+pr: 191
+decided: 2026-12-31
 ---
 
 # Completion after an opening brace
@@ -63,3 +65,5 @@ Trigger characters and the trigger kind of a completion request are part of the 
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
