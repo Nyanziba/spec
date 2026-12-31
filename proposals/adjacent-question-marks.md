@@ -1,11 +1,13 @@
 ---
 title: Two adjacent `?` are a syntax error
 authors: [Alliana]
-status: draft
+status: accepted
 issue:
 touches: [grammar.expr, fmt.space, diag.list]
 requires: [option-error-operators]
 related: []
+pr: 192
+decided: 2026-12-31
 ---
 
 # Two adjacent `?` are a syntax error
@@ -85,3 +87,5 @@ Longest-match tokenization: a sequence of short tokens is read as one longer tok
 ## Open questions
 
 ## Decision
+
+Adopted by Allianaab2m without the approval of the language's author or of two members of the Core team.
