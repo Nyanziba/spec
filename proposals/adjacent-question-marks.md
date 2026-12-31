@@ -8,6 +8,7 @@ requires: [option-error-operators]
 related: []
 pr: 192
 decided: 2026-12-31
+implementation: emela-lang/emela#1792
 ---
 
 # Two adjacent `?` are a syntax error
