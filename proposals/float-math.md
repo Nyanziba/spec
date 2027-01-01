@@ -34,7 +34,7 @@ The other elementary functions can be written in Emela over the arithmetic of `F
 |---|---|---|
 | `sqrt` | `sqrt(x: Float) -> Float` | The square root |
 
-- `sqrt` is correctly rounded (roundTiesToEven). It MUST give the same bits on every target for the same argument, including the sign of a zero. The payload of a NaN is not fixed.
+- `sqrt` is correctly rounded (roundTiesToEven). It MUST give the same bits on every target for the same argument, including the sign of a zero. The sign and the payload of a NaN are not fixed.
 - `sqrt(-0.0)` is `-0.0`. `sqrt` of a negative finite value, and of `-Infinity`, is NaN. `sqrt(+Infinity)` is `+Infinity`. `sqrt` of a NaN is a NaN.
 - `sqrt` is not a defect for any argument. A result outside the mathematical domain is a NaN, as division of `Float` already gives an infinity or a NaN (`[target.number]`).
 
@@ -95,7 +95,7 @@ Open question 44 stays open. It also asks about `Int`, and neither the integer p
 ## Implementation
 
 - `sqrt` is a built-in function: `Math.sqrt` on JS, `f64.sqrt` on WASM, and `sqrt` of the C library on the native target.
-- Each of them is correctly rounded by its own specification. ECMAScript requires `Math.sqrt` to return the exact square root rounded to the nearest Number, WebAssembly rounds `f64.sqrt` to nearest, ties to even, and Annex F of C binds `sqrt` to the squareRoot operation of ISO/IEC 60559. The tests compare the bits of the targets with each other.
+- Each of them is correctly rounded by its own specification. ECMAScript requires `Math.sqrt` to return the exact square root rounded to the nearest Number, WebAssembly rounds `f64.sqrt` to nearest, ties to even, and Annex F of C binds `sqrt` to the squareRoot operation of ISO/IEC 60559. Processors differ in the sign of the NaN that they give for a negative value, and WebAssembly leaves it open. So the tests compare the bits of the targets with each other, except that one NaN is as good as another.
 - Unless `float-math` is enabled, `sqrt` is hidden both from name resolution and from the lookup of a method call. emela-lang/emela#1173 did this for the experimental functions of 0.29. No experimental feature of 0.30.0 adds a function, and emela-lang/emela#1793 removed the code, so the implementation has to bring it back before the feature is released.
 - The rule on the rounding of arithmetic needs no change to the compiler. The native target writes each operation as a separate statement, and passes `-ffp-contract=off` to the C compiler (emela-lang/emela#1184), which keeps them apart also when `EMELA_CC_ARGS` selects another `-std`.
 

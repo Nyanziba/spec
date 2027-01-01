@@ -257,7 +257,7 @@ A conversion to Int is a defect if the result is outside the range of Int or the
 | `sqrt` | Experimental (`float-math`). `sqrt(x: Float) -> Float` | intrinsic | The correctly rounded square root. A negative argument other than `-0.0` is NaN. `sqrt(-0.0)` is `-0.0` |
 
 - `floor`, `ceil`, `round`, and `truncate` are a defect if the rounded result is outside the range of Int, or if the value is NaN or ±Infinity. They neither wrap around nor saturate.
-- Experimental (`float-math`). `sqrt` is correctly rounded (roundTiesToEven), and MUST give the same bits on every target for the same argument, including the sign of a zero. It is not a defect for any argument. `sqrt(+Infinity)` is `+Infinity`, and a NaN argument gives a NaN. The payload of a NaN is not fixed.
+- Experimental (`float-math`). `sqrt` is correctly rounded (roundTiesToEven), and MUST give the same bits on every target for the same argument, including the sign of a zero. It is not a defect for any argument. `sqrt(+Infinity)` is `+Infinity`, and a NaN argument gives a NaN. The sign and the payload of a NaN are not fixed.
 - `round` rounds 0.5 away from 0 (`Float.round(2.5)` is 3, `Float.round(-2.5)` is -3).
 - `parse` reads digits, `.` and a fractional part, `e` and an exponent, a leading sign, `Infinity`, `-Infinity`, and `NaN`. `1.`, `.5`, and `inf` are ParseError.
 
