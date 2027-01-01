@@ -5,7 +5,7 @@ status: draft
 issue: emela-lang/spec#42
 touches: [intro.experimental, data.basic, api.float, target.number]
 requires: []
-related: []
+related: [cc-args-outside-target]
 ---
 
 # Square root of Float
@@ -50,7 +50,7 @@ fn distance(dx: Float, dy: Float, dz: Float) -> Float {
 
 ### Rounding of arithmetic
 
-The result of each `+`, `-`, `*` and `/` of `Float` is rounded once (roundTiesToEven). A multiplication and an addition or a subtraction MUST NOT be joined into one operation with a single rounding, since that changes the bits. The rule is in `[target.number]`. It holds on every target and in every module, and is not part of `float-math`.
+The result of each `+`, `-`, `*` and `/` of `Float` is rounded once (roundTiesToEven). A multiplication and an addition or a subtraction MUST NOT be joined into one operation with a single rounding, since that changes the bits. The rule is in `[target.number]`. It holds on every target and in every module, and is not part of `float-math`. As with the rest of `[target]`, a native executable built with some flags of `EMELA_CC_ARGS` (`[target.native.cc]`) or of a build tool (`[cmd.compiler]`) is an exception.
 
 ### Later proposals
 
@@ -64,7 +64,7 @@ Open question 44 stays open. It also asks about `Int`, and neither the integer p
 
 ## Diagnostics
 
-- [ ] No new code. A module that does not enable `float-math` gets E2102 for `Float.sqrt(x)` (``module `Float` has no item `sqrt` ``) and E3107 for `x.sqrt()`.
+- [ ] No new code. A module that does not enable `float-math` gets E2102 for `Float.sqrt(x)` (``module `Float` has no `sqrt` ``) and E3107 for `x.sqrt()`.
 
 ## Compatibility
 
@@ -83,7 +83,7 @@ Open question 44 stays open. It also asks about `Int`, and neither the integer p
   }
 
   fn f(x: Float) -> Float {
-    x.sqrt()  # E3110 once `float-math` is stable: `Float.sqrt` and `Root.sqrt`
+    x.sqrt() # E3110 once `float-math` is stable: `Float.sqrt` and `Root.sqrt`
   }
   ```
 
@@ -96,8 +96,8 @@ Open question 44 stays open. It also asks about `Int`, and neither the integer p
 
 - `sqrt` is a built-in function: `Math.sqrt` on JS, `f64.sqrt` on WASM, and `sqrt` of the C library on the native target.
 - Each of them is correctly rounded by its own specification. ECMAScript requires `Math.sqrt` to return the exact square root rounded to the nearest Number, WebAssembly rounds `f64.sqrt` to nearest, ties to even, and Annex F of C binds `sqrt` to the squareRoot operation of ISO/IEC 60559. The tests compare the bits of the targets with each other.
-- Unless `float-math` is enabled, `sqrt` is hidden both from name resolution and from the lookup of a method call. The compiler does not hide experimental functions from method calls yet (emela-lang/emela#1172), so that issue has to be fixed before the feature is released.
-- The native target already writes each operation as a separate statement and compiles them with `-std=c11`, so the C compiler does not join them. The prototype also passes `-ffp-contract=off`, which keeps them apart when `EMELA_CC_ARGS` selects another `-std`. Flags in `EMELA_CC_ARGS` that change the results of arithmetic themselves, such as `-ffast-math`, are outside this proposal.
+- Unless `float-math` is enabled, `sqrt` is hidden both from name resolution and from the lookup of a method call. emela-lang/emela#1173 did this for the experimental functions of 0.29. No experimental feature of 0.30.0 adds a function, and emela-lang/emela#1793 removed the code, so the implementation has to bring it back before the feature is released.
+- The rule on the rounding of arithmetic needs no change to the compiler. The native target writes each operation as a separate statement, and passes `-ffp-contract=off` to the C compiler (emela-lang/emela#1184), which keeps them apart also when `EMELA_CC_ARGS` selects another `-std`.
 
 ## Alternatives
 
